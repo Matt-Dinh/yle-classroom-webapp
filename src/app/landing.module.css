@@ -1,0 +1,424 @@
+.landing {
+  --landing-width: 76rem;
+  --landing-gutter: clamp(1rem, 4vw, 2.5rem);
+  min-height: 100dvh;
+  background: var(--color-page);
+}
+
+.header,
+.hero,
+.sectionInner,
+.gallery,
+.footer {
+  width: min(100% - 2 * var(--landing-gutter), var(--landing-width));
+  margin-inline: auto;
+}
+
+.header,
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.header {
+  min-height: 4.75rem;
+  padding-block: 0.6rem;
+}
+
+.header nav {
+  display: none;
+}
+
+.navLink {
+  display: inline-flex;
+  min-height: var(--ss-touch);
+  align-items: center;
+  border-radius: var(--radius-control);
+  color: var(--color-ink-soft);
+  font-weight: 700;
+}
+
+.navLink:hover {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.hero {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+  padding-block: clamp(2.5rem, 7vw, 5.5rem);
+}
+
+.heroCopy {
+  min-width: 0;
+}
+
+.curriculum {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--color-reward-line);
+  border-radius: 9999px;
+  background: var(--color-reward-soft);
+  color: var(--color-reward-ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.title,
+.sectionTitle {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.title {
+  margin-block: 1.25rem 0.85rem;
+  font-size: clamp(2.6rem, 7.35vw, 4.8rem);
+  line-height: 1;
+}
+
+.title span {
+  color: var(--color-brand);
+}
+
+.intro {
+  max-width: 38ch;
+  color: var(--color-ink-soft);
+  font-size: clamp(1rem, 1.45vw, 1.125rem);
+  line-height: 1.65;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.scrapbook {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 37rem);
+  aspect-ratio: 1.32;
+  margin-inline: auto;
+}
+
+.photoPaper {
+  position: absolute;
+  inset: 4% 1% 5% 0;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 28% 21% 22% 16% / 20% 21% 32% 26%;
+  background: radial-gradient(var(--color-brand-line) 1px, transparent 1.5px) 0 0 / 13px 13px,
+    var(--color-brand-soft);
+}
+
+.featurePhoto,
+.snapshot {
+  position: absolute;
+  background: var(--color-surface);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+
+.featurePhoto {
+  inset: 9% 10% 12% 4%;
+  overflow: hidden;
+  border: clamp(5px, 1vw, 9px) solid var(--color-surface);
+  border-radius: 9% 7% 9% 7%;
+}
+
+.featurePhoto img {
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+.tape {
+  position: absolute;
+  top: 6%;
+  left: 20%;
+  width: 18%;
+  height: 8%;
+  background: repeating-linear-gradient(
+    100deg,
+    var(--color-reward-soft) 0 5px,
+    var(--color-reward) 5px 7px
+  );
+  clip-path: polygon(0 0, 100% 0, 97% 27%, 100% 55%, 97% 80%, 100% 100%, 0 100%, 3% 72%, 0 48%, 3% 22%);
+  rotate: -11deg;
+}
+
+.snapshot {
+  right: 1%;
+  bottom: 0;
+  width: 38%;
+  padding: clamp(4px, 0.9vw, 8px) clamp(4px, 0.9vw, 8px) clamp(11px, 2vw, 23px);
+  border-radius: 0.65rem;
+}
+
+.snapshotImage {
+  position: relative;
+  aspect-ratio: 1.4;
+  overflow: hidden;
+  border-radius: 0.3rem;
+}
+
+.snapshotImage img {
+  object-fit: cover;
+  object-position: 50% 67%;
+}
+
+.starSticker {
+  position: absolute;
+  top: 1%;
+  right: 1%;
+  width: 16%;
+  aspect-ratio: 1;
+  color: var(--color-reward);
+  rotate: 15deg;
+}
+
+.starSticker svg {
+  width: 100%;
+  height: 100%;
+  stroke: var(--color-reward-ink);
+  filter: drop-shadow(1px 3px 0 var(--color-reward-soft));
+}
+
+.starFace {
+  position: absolute;
+  top: 49%;
+  left: 43%;
+  width: 14%;
+  height: 13%;
+  border-bottom: 2px solid var(--color-reward-ink);
+  border-radius: 50%;
+}
+
+.starFace::before,
+.starFace::after {
+  position: absolute;
+  top: -10%;
+  width: 25%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-reward-ink);
+  content: "";
+}
+
+.starFace::before { left: -20%; }
+.starFace::after { right: -20%; }
+
+.sparkles {
+  position: absolute;
+  left: 3%;
+  bottom: 1%;
+  width: 8%;
+  height: auto;
+  color: var(--color-brand);
+}
+
+.portal {
+  border-block: 1px solid var(--color-brand-line);
+  background: var(--color-brand-soft);
+}
+
+.sectionInner {
+  display: grid;
+  align-items: start;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  padding-block: clamp(2.25rem, 5vw, 4rem);
+}
+
+.portalIntro {
+  max-width: 30ch;
+}
+
+.portalIcon {
+  display: grid;
+  width: 3rem;
+  aspect-ratio: 1;
+  margin-bottom: 0.65rem;
+  place-items: center;
+  border: 1px solid var(--color-brand-line);
+  border-radius: 1rem 1rem 1rem 0.45rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lift);
+  color: var(--color-brand);
+}
+
+.sectionTitle {
+  font-size: clamp(2.15rem, 4vw, 3rem);
+  line-height: 1.05;
+}
+
+.portalIntro p {
+  margin-top: 0.5rem;
+}
+
+.classList {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.classLink {
+  display: grid;
+  min-height: 4.5rem;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.8rem clamp(0.7rem, 2.5vw, 1.15rem);
+}
+
+.classLevel {
+  justify-self: end;
+}
+
+.gallery {
+  padding-block: clamp(3rem, 7vw, 5.5rem);
+}
+
+.galleryHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1.75rem;
+}
+
+.galleryHeading svg {
+  flex: none;
+  color: var(--color-brand);
+}
+
+.photoGrid {
+  display: grid;
+  gap: 1rem;
+}
+
+.galleryPhoto {
+  align-self: start;
+  padding: 0.55rem 0.55rem 0.35rem;
+  border: 1px solid var(--photo-line);
+  border-radius: 1.25rem 1.25rem 1.25rem 0.55rem;
+  background: var(--photo-bg);
+  box-shadow: 0 4px 0 var(--photo-line);
+}
+
+.galleryMint {
+  --photo-bg: var(--color-brand-soft);
+  --photo-line: var(--color-brand-line);
+}
+
+.galleryYellow {
+  --photo-bg: var(--color-reward-soft);
+  --photo-line: var(--color-reward-line);
+}
+
+.galleryBlue {
+  --photo-bg: var(--color-audio-soft);
+  --photo-line: var(--color-audio-line);
+}
+
+.galleryImage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.45;
+  border-radius: 0.85rem;
+}
+
+.galleryImage img {
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+
+.galleryPhoto figcaption {
+  padding: 0.5rem 0.45rem 0.25rem;
+}
+
+.footer {
+  flex-wrap: wrap;
+  padding-block: 1.25rem;
+}
+
+@media (min-width: 48rem) {
+  .header nav {
+    display: flex;
+  }
+
+  .sectionInner {
+    grid-template-columns: minmax(14rem, 0.75fr) minmax(0, 1.25fr);
+  }
+
+  .featurePhoto {
+    rotate: -4deg;
+  }
+
+  .snapshot {
+    rotate: 8deg;
+  }
+
+  .photoGrid {
+    grid-template-columns: 1fr 0.8fr 1fr;
+    gap: clamp(1rem, 3vw, 2rem);
+  }
+
+  .galleryYellow {
+    margin-top: 1rem;
+  }
+
+  .galleryYellow .galleryImage {
+    aspect-ratio: 1;
+  }
+
+  .galleryBlue {
+    margin-top: 2.5rem;
+  }
+}
+
+@media (min-width: 54rem) {
+  .hero {
+    grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.02fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+  }
+
+  .title {
+    font-size: clamp(2.9rem, 5.4vw, 4.8rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroCopy,
+  .scrapbook {
+    animation: arrive 560ms var(--ease-press) both;
+  }
+
+  .scrapbook {
+    animation-delay: 100ms;
+  }
+
+  .starSticker {
+    animation: float-star 2.2s 700ms var(--ease-press) 2;
+  }
+
+  .classLink > svg {
+    transition: transform 180ms var(--ease-press);
+  }
+
+  .classLink:is(:hover, :focus-visible) > svg {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float-star {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-7px) rotate(-9deg); }
+}

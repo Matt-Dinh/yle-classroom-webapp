@@ -57,6 +57,12 @@ Tài liệu này tổng hợp đầy đủ danh sách tính năng từ kế ho�
 | F4.5 | Dọn audio Speaking quá 60 ngày | Làm một phần | API xóa dữ liệu audio quá 60 ngày, giữ điểm và nhận xét. Có nút chạy tay và bước gọi tự động trong workflow khi cấu hình. Chưa xác minh lịch tự động trên môi trường triển khai. |
 | F4.6 | Hướng dẫn 1 trang trong app | Làm một phần | Có hướng dẫn dạng văn bản ở `/settings`. Chưa có ảnh minh họa và 3 video, còn TA chưa truy cập được trang này. |
 
+### Kho giáo án dành cho giáo viên
+
+Trong giáo án, mục **Phiếu bài tập** hỗ trợ câu chọn đáp án, điền từ và trả lời ngắn. Giáo viên có thể soạn tay hoặc duyệt từng câu AI gợi ý dựa trên dàn ý. Sau khi lưu, **In phiếu A4** mở bản dành cho học sinh, còn **Xem đáp án** mở đáp án theo cùng thứ tự câu. [Cách bật AI và sao lưu SQLite](deployment.md)
+
+Trong **Kho Học liệu → Giáo án**, giáo viên có thể tạo bài, dán nội dung cũ để chỉnh sửa, tìm theo tên hoặc chủ đề, lọc theo chương trình, cấp hoặc khối, lớp và ngày dạy, rồi nhân bản bài cho lần dạy sau. Với Cambridge YLE, giáo viên có thể chọn một Unit sẵn có cùng cấp. Với Global Success, giáo viên chọn khối 1–5 và tự nhập Unit hoặc tên bài. Liên kết **Giáo án** ở màn hình **Hôm nay** mở danh sách theo lớp và ngày đang xem. [Giai đoạn 1 — Kho giáo án](../plans/261212-1351-soan-giao-an/phase-01-kho-gi-o-n.md)
+
 ---
 
 ## Tổng quan Luồng Vận hành Khép kín (B1 → B6 ↺)

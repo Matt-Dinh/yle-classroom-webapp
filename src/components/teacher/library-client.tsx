@@ -9,6 +9,7 @@ import {
   Upload,
   Printer,
   BookOpen,
+  NotebookPen,
   X,
 } from "lucide-react";
 import type { VocabItem, YleUnit } from "@/lib/db/types";
@@ -180,6 +181,13 @@ export function LibraryClient({
 
         {isTeacher && (
           <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/library/lessons"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#C7D2FE] bg-[#EEF2FF] px-3 py-2 text-xs font-semibold text-[#4338CA] hover:bg-[#E0E7FF]"
+            >
+              <NotebookPen className="size-3.5" aria-hidden="true" />
+              Giáo án
+            </Link>
             <button
               type="button"
               onClick={() => setModal("unit")}

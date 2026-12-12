@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "backup:sqlite": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/sqlite-backup.mjs backup",
+    "restore:sqlite": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/sqlite-backup.mjs restore"
   },
   "dependencies": {
     "@fontsource-variable/baloo-2": "5.3.1",

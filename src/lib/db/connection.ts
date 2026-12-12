@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import fs from "fs";
 import path from "path";
 import { seedInitialData } from "./seed";
+import { writeSqliteSnapshot } from "./sqlite-snapshot";
 
 const SCHEMA_SQL = `
 PRAGMA foreign_keys = ON;
@@ -78,6 +79,41 @@ CREATE TABLE IF NOT EXISTS vocab_items (
   illustration_key TEXT NOT NULL DEFAULT 'star',
   audio_url TEXT,
   created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS lesson_plans (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  program TEXT NOT NULL CHECK (program IN ('cambridge_yle', 'global_success')),
+  yle_level TEXT CHECK (yle_level IN ('starters', 'movers', 'flyers')),
+  grade INTEGER CHECK (grade BETWEEN 1 AND 5),
+  unit_id TEXT REFERENCES yle_units(id) ON DELETE SET NULL,
+  unit_label TEXT,
+  topic TEXT NOT NULL,
+  objectives TEXT NOT NULL,
+  outline TEXT NOT NULL,
+  activities TEXT NOT NULL,
+  notes TEXT NOT NULL,
+  duration_minutes INTEGER CHECK (duration_minutes > 0),
+  class_id TEXT REFERENCES classes(id) ON DELETE SET NULL,
+  planned_date TEXT,
+  worksheet_json TEXT NOT NULL DEFAULT '{}',
+  revision INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  CHECK (
+    (program = 'cambridge_yle' AND yle_level IS NOT NULL AND grade IS NULL AND unit_label IS NULL)
+    OR (program = 'global_success' AND grade IS NOT NULL AND unit_label IS NOT NULL AND yle_level IS NULL AND unit_id IS NULL)
+  )
+);
+
+CREATE INDEX IF NOT EXISTS idx_lesson_plans_class_date ON lesson_plans (class_id, planned_date);
+
+CREATE TABLE IF NOT EXISTS lesson_ai_usage (
+  teacher_id TEXT NOT NULL,
+  usage_date TEXT NOT NULL,
+  request_count INTEGER NOT NULL,
+  PRIMARY KEY (teacher_id, usage_date)
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -253,8 +289,7 @@ export function createLocalDbBackup(): { fileName: string; filePath: string; siz
   const nonce = Math.random().toString(36).slice(2, 6);
   const fileName = `yle-backup-${stamp}-${nonce}.db`;
   const filePath = path.join(backupDir, fileName);
-  const escapedPath = filePath.replace(/'/g, "''");
-  db.exec(`VACUUM INTO '${escapedPath}'`);
+  writeSqliteSnapshot(db, filePath);
   const stat = fs.statSync(filePath);
   return { fileName, filePath, sizeBytes: stat.size };
 }

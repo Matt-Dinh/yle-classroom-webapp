@@ -1,0 +1,47 @@
+.sheet {
+  overflow-wrap: anywhere;
+}
+
+.paperText {
+  white-space: pre-wrap;
+}
+
+.choices {
+  list-style-type: upper-alpha;
+}
+
+.answerLine {
+  border-bottom: 1px solid #475467;
+  min-height: 1.5em;
+}
+
+@page lesson-worksheet {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+  .sheet {
+    page: lesson-worksheet;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    color: #000;
+    background: #fff;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  .heading {
+    break-after: avoid;
+  }
+
+  .question {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

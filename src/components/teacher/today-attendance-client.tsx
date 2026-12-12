@@ -7,6 +7,7 @@ import {
   Copy,
   Star,
   BookOpen,
+  NotebookPen,
   AlertCircle,
   Presentation,
   Send,
@@ -263,6 +264,18 @@ export function TodayAttendanceClient({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {canShareParentLink && (
+              <Link
+                href={{
+                  pathname: "/library/lessons",
+                  query: { classId: activeSession.classId, plannedDate: activeSession.sessionDate },
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#C7D2FE] bg-[#EEF2FF] px-3 py-2 text-xs font-semibold text-[#4338CA] hover:bg-[#E0E7FF]"
+              >
+                <NotebookPen className="size-4" aria-hidden="true" />
+                Giáo án
+              </Link>
+            )}
             <label className="sr-only" htmlFor="unit-select">
               Chọn Unit dạy hôm nay
             </label>

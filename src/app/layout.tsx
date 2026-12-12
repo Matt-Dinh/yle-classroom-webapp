@@ -42,7 +42,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi">
+    // Browser extensions such as eJOY can add classes to <html> before hydration.
+    <html lang="vi" suppressHydrationWarning>
       <body className="min-h-dvh bg-page text-ink antialiased">
         {demoMode && (
           <div className="bg-brand-soft px-4 py-2 text-center text-sm font-medium text-brand-hover">

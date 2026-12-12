@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js & Build
+.next/
+out/
+build/
+dist/
+coverage/
+
+# Local Database & Backups
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.vercel
+*.tsbuildinfo

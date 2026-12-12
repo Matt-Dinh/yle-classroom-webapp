@@ -1,0 +1,38 @@
+name: Daily Encrypted Backup & Maintenance (YLE Classroom)
+
+on:
+  schedule:
+    # Daily at 02:00 Asia/Ho_Chi_Minh (19:00 UTC previous day)
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+
+jobs:
+  daily-backup:
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_AUTOMATED_BACKUPS == 'true' }}
+    steps:
+      - name: Dump & AES-256 Encrypt Supabase PostgreSQL Database
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p backups
+          pg_dump "$SUPABASE_DB_URL" --no-owner --no-acl | gzip | \
+            openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_ENCRYPTION_KEY \
+            -out "backups/yle-backup-$(date +%Y-%m-%d).sql.gz.enc"
+
+      - name: Upload Encrypted Backup Artifact (30 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: yle-db-backup-${{ github.run_id }}
+          path: backups/*.sql.gz.enc
+          retention-days: 30
+
+      - name: Trigger 60-day Speaking Audio Cleanup
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl -fsS -X POST "$APP_URL/api/maintenance/cleanup" \
+            -H "Authorization: Bearer $CRON_SECRET"

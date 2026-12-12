@@ -1,0 +1,260 @@
+import { DatabaseSync } from "node:sqlite";
+import fs from "fs";
+import path from "path";
+import { seedInitialData } from "./seed";
+
+const SCHEMA_SQL = `
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS app_settings (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  settings_json TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS staff_profiles (
+  id TEXT PRIMARY KEY,
+  email TEXT UNIQUE NOT NULL,
+  full_name TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('teacher', 'ta')),
+  password_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS classes (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  slug TEXT UNIQUE NOT NULL,
+  yle_level TEXT NOT NULL CHECK (yle_level IN ('starters', 'movers', 'flyers')),
+  billing_mode TEXT NOT NULL DEFAULT 'monthly' CHECK (billing_mode IN ('monthly', 'session_pack')),
+  pack_size INTEGER NOT NULL DEFAULT 8,
+  fee_per_session INTEGER NOT NULL DEFAULT 150000,
+  schedule_text TEXT NOT NULL,
+  planned_units INTEGER NOT NULL DEFAULT 15,
+  completed_units INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'archived')),
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS students (
+  id TEXT PRIMARY KEY,
+  class_id TEXT REFERENCES classes(id) ON DELETE SET NULL,
+  full_name TEXT NOT NULL,
+  english_name TEXT NOT NULL,
+  grade INTEGER NOT NULL DEFAULT 3,
+  yle_level TEXT NOT NULL CHECK (yle_level IN ('starters', 'movers', 'flyers')),
+  avatar_id TEXT NOT NULL DEFAULT 'fox',
+  pin_hash TEXT NOT NULL,
+  parent_token TEXT UNIQUE NOT NULL,
+  parent_name TEXT NOT NULL,
+  parent_phone TEXT NOT NULL,
+  personality_note TEXT NOT NULL DEFAULT '',
+  total_stars INTEGER NOT NULL DEFAULT 0,
+  makeup_credits INTEGER NOT NULL DEFAULT 0,
+  pack_remaining INTEGER NOT NULL DEFAULT 8,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'archived')),
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS yle_units (
+  id TEXT PRIMARY KEY,
+  yle_level TEXT NOT NULL CHECK (yle_level IN ('starters', 'movers', 'flyers')),
+  unit_number INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  topic TEXT NOT NULL,
+  grammar_focus TEXT NOT NULL,
+  objectives TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  UNIQUE(yle_level, unit_number)
+);
+
+CREATE TABLE IF NOT EXISTS vocab_items (
+  id TEXT PRIMARY KEY,
+  unit_id TEXT NOT NULL REFERENCES yle_units(id) ON DELETE CASCADE,
+  word TEXT NOT NULL,
+  ipa TEXT NOT NULL,
+  meaning_vi TEXT NOT NULL,
+  example_sentence TEXT NOT NULL,
+  illustration_key TEXT NOT NULL DEFAULT 'star',
+  audio_url TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id TEXT PRIMARY KEY,
+  class_id TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  unit_id TEXT REFERENCES yle_units(id) ON DELETE SET NULL,
+  session_date TEXT NOT NULL,
+  session_type TEXT NOT NULL DEFAULT 'regular' CHECK (session_type IN ('regular', 'makeup', 'holiday')),
+  homework_assigned INTEGER NOT NULL DEFAULT 0,
+  notes TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  UNIQUE(class_id, session_date, session_type)
+);
+
+CREATE TABLE IF NOT EXISTS attendance_records (
+  id TEXT PRIMARY KEY,
+  session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+  student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'present' CHECK (status IN ('present', 'excused', 'unexcused', 'makeup', 'paused')),
+  quick_tags_json TEXT NOT NULL DEFAULT '[]',
+  custom_note TEXT NOT NULL DEFAULT '',
+  session_stars INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL,
+  UNIQUE(session_id, student_id)
+);
+
+CREATE TABLE IF NOT EXISTS tuition_invoices (
+  id TEXT PRIMARY KEY,
+  student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  class_id TEXT NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+  billing_period TEXT NOT NULL,
+  billing_mode TEXT NOT NULL CHECK (billing_mode IN ('monthly', 'session_pack')),
+  billable_sessions INTEGER NOT NULL DEFAULT 0,
+  excused_sessions INTEGER NOT NULL DEFAULT 0,
+  fee_per_session INTEGER NOT NULL DEFAULT 150000,
+  base_amount INTEGER NOT NULL DEFAULT 0,
+  adjustment_amount INTEGER NOT NULL DEFAULT 0,
+  adjustment_reason TEXT NOT NULL DEFAULT '',
+  final_amount INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'sent', 'pending_verify', 'paid')),
+  due_date TEXT NOT NULL,
+  paid_at TEXT,
+  created_at TEXT NOT NULL,
+  UNIQUE(student_id, billing_period)
+);
+
+CREATE TABLE IF NOT EXISTS practice_logs (
+  id TEXT PRIMARY KEY,
+  student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  unit_id TEXT NOT NULL REFERENCES yle_units(id) ON DELETE CASCADE,
+  game_type TEXT NOT NULL CHECK (game_type IN ('flashcard', 'listen_tap', 'word_builder', 'read_match')),
+  score_percent INTEGER NOT NULL,
+  missed_words_json TEXT NOT NULL DEFAULT '[]',
+  stars_earned INTEGER NOT NULL DEFAULT 0,
+  completed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS mock_exam_results (
+  id TEXT PRIMARY KEY,
+  student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  yle_level TEXT NOT NULL CHECK (yle_level IN ('starters', 'movers', 'flyers')),
+  exam_title TEXT NOT NULL,
+  exam_date TEXT NOT NULL,
+  listening_score INTEGER NOT NULL DEFAULT 0,
+  rw_score INTEGER NOT NULL DEFAULT 0,
+  listening_shields INTEGER NOT NULL,
+  rw_shields INTEGER NOT NULL,
+  speaking_shields INTEGER NOT NULL,
+  teacher_summary TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS speaking_submissions (
+  id TEXT PRIMARY KEY,
+  student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  unit_id TEXT NOT NULL REFERENCES yle_units(id) ON DELETE CASCADE,
+  prompt_text TEXT NOT NULL,
+  audio_data_url TEXT,
+  duration_seconds INTEGER NOT NULL DEFAULT 0,
+  teacher_stars INTEGER,
+  teacher_feedback TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS parent_views (
+  id TEXT PRIMARY KEY,
+  student_id TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  viewed_at TEXT NOT NULL
+);
+
+-- Secondary indexes for fast queries & dashboard aggregation
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_unique_slot ON sessions(class_id, session_date, session_type);
+CREATE INDEX IF NOT EXISTS idx_students_class_status ON students(class_id, status);
+CREATE INDEX IF NOT EXISTS idx_sessions_date_class ON sessions(session_date, class_id);
+CREATE INDEX IF NOT EXISTS idx_attendance_student ON attendance_records(student_id);
+CREATE INDEX IF NOT EXISTS idx_tuition_student_period ON tuition_invoices(student_id, billing_period);
+CREATE INDEX IF NOT EXISTS idx_practice_student_date ON practice_logs(student_id, completed_at);
+CREATE INDEX IF NOT EXISTS idx_exams_student_date ON mock_exam_results(student_id, exam_date);
+CREATE INDEX IF NOT EXISTS idx_parent_views_student ON parent_views(student_id, viewed_at);
+`;
+
+declare global {
+  var __yleDbInstance: DatabaseSync | undefined;
+  var __yleDbPath: string | undefined;
+}
+
+export function resolveDbPath(): string {
+  const configured = process.env.SQLITE_DB_PATH?.trim();
+  if (configured === ":memory:") return ":memory:";
+  if (configured) return path.resolve(configured);
+  return path.resolve(process.cwd(), "data", "yle-classroom.db");
+}
+
+export function getDb(): DatabaseSync {
+  const targetPath = resolveDbPath();
+  if (globalThis.__yleDbInstance && globalThis.__yleDbPath === targetPath) {
+    return globalThis.__yleDbInstance;
+  }
+
+  if (globalThis.__yleDbInstance) {
+    try {
+      globalThis.__yleDbInstance.close();
+    } catch {
+      // Ignore close error on reload
+    }
+  }
+
+  if (targetPath !== ":memory:") {
+    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+  }
+
+  const db = new DatabaseSync(targetPath);
+  db.exec("PRAGMA busy_timeout = 5000;");
+  if (targetPath !== ":memory:") {
+    db.exec("PRAGMA journal_mode = WAL;");
+  }
+  db.exec(SCHEMA_SQL);
+
+  const staffCount = db.prepare("SELECT COUNT(*) as c FROM staff_profiles").get() as { c: number };
+  if (staffCount.c === 0) {
+    seedInitialData(db);
+  }
+
+  globalThis.__yleDbInstance = db;
+  globalThis.__yleDbPath = targetPath;
+  return db;
+}
+
+export function resetDbForTests(): void {
+  if (globalThis.__yleDbInstance) {
+    try {
+      globalThis.__yleDbInstance.close();
+    } catch {
+      // Ignore
+    }
+  }
+  globalThis.__yleDbInstance = undefined;
+  globalThis.__yleDbPath = undefined;
+}
+
+/**
+ * Creates a consistent, WAL-safe snapshot using SQLite VACUUM INTO (never raw copyFileSync).
+ */
+export function createLocalDbBackup(): { fileName: string; filePath: string; sizeBytes: number } {
+  const dbPath = resolveDbPath();
+  if (dbPath === ":memory:") {
+    throw new Error("Không thể tạo bản sao lưu file cho CSDL in-memory.");
+  }
+  const db = getDb();
+  const backupDir = path.resolve(process.cwd(), "data", "backups");
+  fs.mkdirSync(backupDir, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 23);
+  const nonce = Math.random().toString(36).slice(2, 6);
+  const fileName = `yle-backup-${stamp}-${nonce}.db`;
+  const filePath = path.join(backupDir, fileName);
+  const escapedPath = filePath.replace(/'/g, "''");
+  db.exec(`VACUUM INTO '${escapedPath}'`);
+  const stat = fs.statSync(filePath);
+  return { fileName, filePath, sizeBytes: stat.size };
+}

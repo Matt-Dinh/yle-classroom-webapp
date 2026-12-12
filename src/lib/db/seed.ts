@@ -3,6 +3,8 @@ import { hashSecret } from "../auth";
 import { getTodayIso, getCurrentBillingPeriod } from "../utils";
 import type { AppSettings } from "./types";
 
+const demoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+
 export const DEFAULT_SETTINGS: AppSettings = {
   schoolName: "Lớp Tiếng Anh YLE Cô Lan",
   teacherDisplayName: "Cô Nguyễn Thị Lan",
@@ -17,9 +19,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
     "Cần tập trung hơn",
   ],
   bankBin: "970436",
-  bankName: "Vietcombank",
-  accountNo: "1029384756",
-  accountName: "NGUYEN THI LAN",
+  bankName: demoMode ? "Ngân hàng minh họa" : "Vietcombank",
+  accountNo: demoMode ? "0000000000" : "1029384756",
+  accountName: demoMode ? "TAI KHOAN DEMO" : "NGUYEN THI LAN",
   defaultBillingMode: "monthly",
   defaultPackSize: 8,
   lastBackupAt: new Date().toISOString(),
@@ -251,9 +253,10 @@ export function seedInitialData(db: DatabaseSync): void {
     ];
 
     for (const s of studentsSeed) {
+      const parentPhone = demoMode ? "0000000000" : s[9];
       insertStudent.run(
         s[0], s[1], s[2], s[3], s[4], s[5], s[6],
-        defaultPinHash, s[7], s[8], s[9], s[10], s[11], s[12], s[13], nowIso
+        defaultPinHash, s[7], s[8], parentPhone, s[10], s[11], s[12], s[13], nowIso
       );
     }
 

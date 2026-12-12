@@ -81,7 +81,9 @@ export function buildVietQrPayload(params: VietQrParams): string {
  * Renders VietQR as a crisp PNG Data URL suitable for <img> (saveable in Zalo iOS/Android, zero dangerouslySetInnerHTML).
  */
 export async function renderVietQrDataUrl(params: VietQrParams): Promise<string> {
-  const payload = buildVietQrPayload(params);
+  const payload = process.env.NEXT_PUBLIC_DEMO_MODE === "true"
+    ? "Sunny Shield YLE - Ma QR minh hoa, khong chuyen khoan"
+    : buildVietQrPayload(params);
   return QRCode.toDataURL(payload, {
     margin: 2,
     width: 280,

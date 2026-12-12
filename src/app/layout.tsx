@@ -1,33 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_2, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import "@fontsource-variable/baloo-2";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import { PwaRegister } from "@/components/pwa-register";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plus-jakarta",
-  display: "swap",
-});
-
-const baloo2 = Baloo_2({
-  subsets: ["latin", "vietnamese"],
-  weight: ["600", "700"],
-  variable: "--font-baloo2",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin", "vietnamese"],
-  weight: ["500", "600"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
-
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+const demoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  robots: demoMode ? { index: false, follow: false } : undefined,
   title: {
     default: "YLE Classroom — Trợ lý số Lớp Tiếng Anh Cambridge Tiểu học",
     template: "%s · YLE Classroom",
@@ -56,11 +39,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="vi"
-      className={`${plusJakarta.variable} ${baloo2.variable} ${jetbrainsMono.variable}`}
-    >
+    <html lang="vi">
       <body className="min-h-screen bg-[#F9FAFB] text-[#101828] antialiased">
+        {demoMode && (
+          <div className="bg-[#EEF2FF] px-4 py-2 text-center text-sm font-medium text-[#3730A3]">
+            Bản dùng thử công khai · Dữ liệu mẫu dùng chung · Vui lòng không nhập thông tin thật
+          </div>
+        )}
         <PwaRegister />
         {children}
       </body>

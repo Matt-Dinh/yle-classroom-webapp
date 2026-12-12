@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, Camera, Gamepad2, GraduationCap, LogIn, Sparkles, Star } from "lucide-react";
+import { ArrowDown, ArrowRight, BookOpen, Camera, Gamepad2, GraduationCap, LogIn, Star } from "lucide-react";
 import { YleLevelBadge } from "@/components/ui/badges";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { MusicToggle } from "@/components/ui/music-toggle";
 import { ButtonLink, Panel } from "@/components/ui/sunny";
 import { APP_NAME } from "@/lib/brand";
 import { listClasses } from "@/lib/db/repository";
+import { CourseShowcase } from "./course-showcase";
+import { ClassroomTrain } from "./classroom-train";
+import { ReadingScene } from "./reading-scene";
+import { LandingContent } from "./landing-content";
 import styles from "./landing.module.css";
 
 export const dynamic = "force-dynamic";
@@ -63,36 +68,41 @@ export default function HomePage() {
     <div className={styles.landing}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <header className="border-b border-line bg-surface">
+      <header className={`sticky top-0 z-20 border-b border-line bg-surface ${styles.topBar}`}>
         <div className={styles.header}>
           <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-control sm:gap-3">
             <BrandMark size={44} />
             <span className="heading-display text-lg leading-tight font-bold sm:text-2xl">{APP_NAME}</span>
           </Link>
-          <nav aria-label="Điều hướng chính" className="flex items-center gap-5 text-sm md:gap-8">
+          <nav aria-label="Điều hướng chính" className="flex items-center gap-5 text-sm lg:gap-8">
+            <a href="#khoa-hoc" className={styles.navLink}>Khóa học</a>
+            <a href="#giao-trinh" className={styles.navLink}>Giáo trình</a>
             <a href="#lop-hoc" className={styles.navLink}>Cổng học sinh</a>
             <a href="#album" className={styles.navLink}>Ảnh lớp học</a>
           </nav>
-          <ButtonLink href="/login" tone="secondary" className="shrink-0">
-            <LogIn className="hidden size-4 sm:block" aria-hidden="true" />
-            Đăng nhập
-          </ButtonLink>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <MusicToggle src="/hello-miss-trang.mp3" />
+            <ButtonLink href="/login" tone="secondary" className="px-2.5 sm:px-4">
+              <LogIn className="hidden size-4 sm:block" aria-hidden="true" />
+              Đăng nhập
+            </ButtonLink>
+          </div>
         </div>
       </header>
 
-      <main>
+      <LandingContent>
         <section className={styles.hero} aria-labelledby="landing-title">
           <div className={styles.heroCopy}>
             <p className={styles.curriculum}>
               <Star size={16} fill="currentColor" aria-hidden="true" />
-              Tiếng Anh Cambridge YLE
+              Cambridge YLE · Tiếng Anh trẻ em
             </p>
             <h1 id="landing-title" className={styles.title}>
               Học tiếng Anh<br />
               <span>cùng Miss Trang!</span>
             </h1>
             <p className={styles.intro}>
-              Ôn từ vựng qua trò chơi, luyện nói và tích sao cùng các bạn. Bé chọn lớp để bắt đầu nhé!
+              Khám phá từ mới qua tranh, luyện nói và tích sao qua từng trò chơi cùng các bạn.
             </p>
             <div className={styles.actions}>
               <ButtonLink href="#lop-hoc" play>
@@ -100,44 +110,22 @@ export default function HomePage() {
                 Cổng học sinh
                 <ArrowDown size={17} aria-hidden="true" />
               </ButtonLink>
-              <ButtonLink href="/today" tone="secondary" play>
-                <GraduationCap size={22} aria-hidden="true" />
-                Cổng giáo viên
+              <ButtonLink href="#khoa-hoc" tone="secondary" play>
+                <BookOpen size={22} aria-hidden="true" />
+                Xem khóa học
               </ButtonLink>
             </div>
           </div>
 
-          <div className={styles.scrapbook}>
-            <div className={styles.photoPaper} aria-hidden="true" />
-            <figure className={styles.featurePhoto}>
-              <Image
-                src="/classroom/cung-nhau-hoc.webp"
-                alt="Các bạn cùng học tiếng Anh quanh bàn với sách, bút màu và máy tính."
-                fill
-                priority
-              />
-            </figure>
-            <span className={styles.tape} aria-hidden="true" />
-            <figure className={styles.snapshot}>
-              <div className={styles.snapshotImage}>
-                <Image
-                  src="/classroom/co-tro.webp"
-                  alt="Miss Trang chụp ảnh cùng các bạn nhỏ."
-                  fill
-                />
-              </div>
-            </figure>
-            <span className={styles.starSticker} aria-hidden="true">
-              <Star fill="currentColor" strokeWidth={1.5} />
-              <span className={styles.starFace} />
-            </span>
-            <Sparkles className={styles.sparkles} strokeWidth={1.8} aria-hidden="true" />
-          </div>
+          <ReadingScene />
         </section>
+
+        <CourseShowcase />
+        <ClassroomTrain />
 
         <section className={styles.portal} aria-labelledby="lop-hoc">
           <div className={styles.sectionInner}>
-            <div className={styles.portalIntro}>
+            <div className={styles.portalIntro} data-reveal>
               <span className={styles.portalIcon} aria-hidden="true">
                 <Gamepad2 size={28} />
               </span>
@@ -150,7 +138,7 @@ export default function HomePage() {
             {classes.length ? (
               <ul className={styles.classList}>
                 {classes.map((classroom) => (
-                  <li key={classroom.id}>
+                  <li key={classroom.id} data-reveal>
                     <Link href={`/play/${classroom.slug}`} prefetch={false} className={`ss-tile ${styles.classLink}`}>
                       <div className="min-w-0">
                         <p className="heading-display text-xl leading-tight font-bold">{classroom.name}</p>
@@ -176,13 +164,13 @@ export default function HomePage() {
         </section>
 
         <section className={styles.gallery} aria-labelledby="album">
-          <div className={styles.galleryHeading}>
+          <div className={styles.galleryHeading} data-reveal>
             <Camera size={28} aria-hidden="true" />
             <h2 id="album" tabIndex={-1} className={styles.sectionTitle}>Khoảnh khắc lớp học</h2>
           </div>
           <div className={styles.photoGrid}>
             {classPhotos.map(({ file, caption, alt, frame }) => (
-              <figure key={file} className={`${styles.galleryPhoto} ${frame}`}>
+              <figure key={file} data-reveal className={`${styles.galleryPhoto} ${frame}`}>
                 <div className={styles.galleryImage}>
                   <Image src={`/classroom/${file}.webp`} alt={alt} fill />
                 </div>
@@ -191,7 +179,7 @@ export default function HomePage() {
             ))}
           </div>
         </section>
-      </main>
+      </LandingContent>
 
       <footer className="border-t border-line bg-surface">
         <div className={styles.footer}>
@@ -199,7 +187,9 @@ export default function HomePage() {
             <BrandMark size={32} />
             <span className="heading-display text-lg font-bold">{APP_NAME}</span>
           </span>
-          <span className="text-sm text-ink-muted">Pre A1 Starters · A1 Movers · A2 Flyers</span>
+          <ButtonLink href="/today" tone="secondary">
+            <GraduationCap size={20} aria-hidden="true" /> Cổng giáo viên
+          </ButtonLink>
         </div>
       </footer>
     </div>

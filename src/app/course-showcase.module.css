@@ -1,0 +1,183 @@
+.showcase {
+  width: min(100% - 2 * var(--landing-gutter), var(--landing-width));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  padding-top: clamp(2.5rem, 4vw, 4rem);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 100%;
+  min-height: 18rem;
+  padding: clamp(1.2rem, 2.25vw, 2rem);
+  border: 1px solid var(--edge);
+  border-radius: 2rem 2rem 2rem 0.75rem;
+  background: var(--paper);
+  color: var(--accent);
+  box-shadow: 0 5px 0 var(--edge);
+}
+
+.card[data-level="starters"] {
+  --edge: var(--color-reward-line);
+  --paper: var(--color-reward-soft);
+  --accent: var(--color-reward-ink);
+}
+
+.card[data-level="movers"] {
+  --edge: var(--color-audio-line);
+  --paper: var(--color-audio-soft);
+  --accent: var(--color-audio-ink);
+}
+
+.card[data-level="flyers"] {
+  --edge: var(--color-flyers-line);
+  --paper: var(--color-flyers-soft);
+  --accent: var(--color-flyers-ink);
+}
+
+.name {
+  display: block;
+  font: 800 clamp(1.55rem, 2.15vw, 2rem)/1.08 var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+.art {
+  display: block;
+  width: min(70%, 9.5rem);
+  aspect-ratio: 1;
+  background: url("/course-friends.webp") no-repeat left center / 300% auto;
+}
+
+.art[data-level="movers"] { background-position: center; }
+.art[data-level="flyers"] { background-position: right center; }
+
+.preview { align-items: center; padding-inline: 0.65rem; }
+.preview .art { margin-bottom: 0.5rem; }
+
+.expanded {
+  align-items: start;
+  gap: 1.25rem;
+  padding-right: 38%;
+}
+
+.expanded .art {
+  position: absolute;
+  top: 50%;
+  right: 2%;
+  translate: 0 -50%;
+  width: 35%;
+}
+
+.expanded .name { font-size: clamp(1.85rem, 2.7vw, 2.6rem); }
+
+.book {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  border: 5px solid var(--color-brand);
+  background: var(--color-surface);
+  box-shadow: 0 5px 0 var(--color-brand-hover);
+}
+
+.leftPage, .rightPage {
+  display: flex;
+  justify-content: center;
+  padding: clamp(1.25rem, 3vw, 3rem);
+}
+
+.leftPage {
+  background: radial-gradient(ellipse at 50% 40%, var(--color-surface) 26%, transparent 68%),
+    radial-gradient(var(--color-brand-line) 1px, transparent 1.3px) 0 0 / 16px 16px, var(--color-page);
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-content: center;
+  isolation: isolate;
+  border-bottom: 2px dashed var(--color-brand-line);
+}
+
+.picture {
+  flex-basis: 100%;
+  display: grid;
+  place-items: center;
+  mix-blend-mode: multiply;
+}
+
+.picture::before {
+  content: "";
+  width: clamp(7.5rem, 13vw, 10rem);
+  aspect-ratio: 1;
+  background: url("/lesson-words.webp") no-repeat left top / 300% auto;
+}
+
+.picture[data-word="pencil"]::before { background-position: center top; background-size: 320% auto; }
+.picture[data-word="rainbow"]::before {
+  background-position: right top;
+  background-size: 288% auto;
+  clip-path: inset(0 0 8%);
+}
+.picture[data-word="library"]::before { background-position: left bottom; }
+.picture[data-word="rocket"]::before { background-position: center bottom; }
+.picture[data-word="artist"]::before { background-position: right bottom; }
+
+.sound {
+  padding: 0;
+  width: var(--ss-touch);
+  border-radius: 50%;
+}
+
+.rightPage { flex-direction: column; align-items: start; }
+
+@media (min-width: 44rem) {
+  .book { grid-template-columns: 0.9fr 1.1fr; }
+  .leftPage {
+    border-bottom: none;
+    border-right: 2px dashed var(--color-brand-line);
+    box-shadow: inset -10px 0 20px -14px var(--color-line-strong);
+  }
+}
+
+@media (max-width: 32rem) {
+  .expanded { padding-right: 1.25rem; }
+  .expanded .art { width: 26%; top: 1rem; right: 1rem; translate: 0; }
+  .expanded .name { max-width: 70%; }
+  .expanded h3 + p { margin-top: 1.6rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .book { perspective: 80rem; }
+  .rightPage {
+    transform-origin: left center;
+    animation: page-turn 620ms var(--ease-press);
+  }
+  .card {
+    transform-style: preserve-3d;
+    transition: transform 360ms var(--ease-press), box-shadow 360ms ease;
+  }
+  .card:is(:hover, :focus-within), button:focus-visible .card {
+    transform: perspective(65rem) rotateX(4deg) rotateY(-4deg) translateY(-4px);
+    box-shadow: 0 7px 0 var(--edge), 0 16px 24px color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  .art { transition: transform 300ms var(--ease-press); }
+  .card:hover .art, button:focus-visible .art { transform: translate3d(0,-7px,32px) rotate(6deg); }
+  .expanded .art, .picture { animation: pop 580ms var(--ease-press); }
+}
+
+@keyframes page-turn {
+  from { opacity: 0; transform: rotateY(-76deg); }
+  60% { opacity: 1; }
+  to { transform: rotateY(0deg); }
+}
+
+@keyframes pop {
+  from { transform: scale(0.85) rotate(-8deg); }
+  65% { transform: scale(1.04) rotate(3deg); }
+  to { transform: none; }
+}

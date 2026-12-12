@@ -1,0 +1,139 @@
+.scene {
+  position: relative;
+  container-type: inline-size;
+  overflow: clip;
+  padding-block: 3.5rem 1rem;
+  background:
+    url("/classroom-meadow.webp") center bottom / 100% min(150%, 34vw) no-repeat,
+    linear-gradient(var(--color-surface), var(--color-audio-soft) 70%);
+}
+
+.scene::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: 1.125rem;
+  border-top: 4px solid var(--color-ink-muted);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 12px, var(--color-notice) 12px 26px, transparent 26px 38px) center top / 100% 9px no-repeat,
+    linear-gradient(var(--color-line-strong), var(--color-brand-soft));
+}
+
+.train {
+  width: min(95%, clamp(36rem, 52cqw, 52rem));
+  margin-inline: auto;
+}
+
+.carriages {
+  position: relative;
+  filter: drop-shadow(0 4px 3px color-mix(in srgb, var(--color-ink) 15%, transparent));
+}
+
+.carriages img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.control {
+  position: absolute;
+  top: 0.25rem;
+  right: max(var(--landing-gutter), (100% - var(--landing-width)) / 2);
+  width: var(--ss-touch);
+  padding: 0;
+  color: var(--color-ink-muted);
+  border-radius: 50%;
+}
+
+.wheel, .steam { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene { padding-top: 1.5rem; }
+  .control { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .train {
+    margin: 0;
+    animation: journey 17s linear -6.4s infinite;
+  }
+
+  .carriages { animation: chug 480ms ease-in-out infinite; }
+
+  .wheel {
+    display: block;
+    position: absolute;
+    width: 4%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    left: calc(var(--x) * 100% - 2%);
+    top: calc(var(--y) * 100% - 6%);
+    background: url("/classroom-train.webp") no-repeat;
+    background-size: 2500% auto;
+    background-position: calc((var(--x) - 0.02) * 100% / 0.96) calc((var(--y) - 0.06) * 100% / 0.88);
+    animation: spin 1s linear infinite;
+  }
+
+  .wheel:last-of-type { clip-path: circle(34%); }
+
+  .steam {
+    display: block;
+    position: absolute;
+    top: 32%;
+    left: 89%;
+    width: 4%;
+    aspect-ratio: 1;
+  }
+
+  .steam span {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--color-chalk);
+    box-shadow: inset -2px -3px 4px var(--color-audio-soft), 0 1px 3px var(--color-audio-line);
+    animation: puff 2.4s ease-out infinite;
+  }
+
+  .steam span:nth-child(2) { animation-delay: -0.8s; }
+  .steam span:nth-child(3) { animation-delay: -1.6s; }
+
+  .scene[data-running="false"] .train,
+  .scene[data-running="false"] .train * { animation-play-state: paused; }
+}
+
+@media (max-width: 48rem) and (prefers-reduced-motion: no-preference) {
+  .train {
+    width: min(89cqw, 36rem);
+    animation-name: shortJourney;
+    animation-duration: 14s;
+    animation-delay: -5.2s;
+  }
+  .wheel { animation-duration: 1.4s; }
+}
+
+@keyframes shortJourney {
+  0% { transform: translateX(-100%); animation-timing-function: cubic-bezier(.3, .4, .6, .96); }
+  35% { transform: translateX(0); }
+  65% { transform: translateX(calc(100cqw - 100%)); animation-timing-function: cubic-bezier(.4, .04, .7, .6); }
+  100% { transform: translateX(100cqw); }
+}
+
+@keyframes journey {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100cqw); }
+}
+
+@keyframes chug {
+  50% { transform: translateY(-1.5px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes puff {
+  from { opacity: 0; transform: translateY(20%) scale(0.3); }
+  18% { opacity: 0.96; }
+  to { opacity: 0; transform: translate(-120%, -310%) scale(1.65); }
+}

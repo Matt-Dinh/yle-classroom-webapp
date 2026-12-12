@@ -1,0 +1,87 @@
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.heading h2 {
+  font-size: clamp(1.85rem, 3.4vw, 2.85rem);
+  font-weight: 800;
+  line-height: 1.08;
+}
+
+.heading h2:focus { outline: none; }
+.heading h2:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 4px; }
+
+.arrow {
+  width: var(--ss-touch);
+  padding: 0;
+  border-radius: 50%;
+}
+
+.track {
+  display: flex;
+  gap: clamp(1rem, 1.6vw, 1.5rem);
+  touch-action: pan-y pinch-zoom;
+}
+
+.selected {
+  flex: 2.2 1 0;
+  min-width: 0;
+}
+
+.preview {
+  display: none;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.preview button {
+  width: 100%;
+  cursor: pointer;
+  border-radius: var(--radius-panel);
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.dots button {
+  display: grid;
+  place-items: center;
+  width: var(--ss-touch);
+  height: var(--ss-touch);
+  cursor: pointer;
+}
+
+.dots button::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 1rem;
+  background: var(--color-line-strong);
+}
+
+.dots button:is(:hover, [aria-current])::before {
+  background: var(--color-brand);
+}
+
+.dots button[aria-current]::before { width: 1.65rem; }
+
+@media (min-width: 55rem) {
+  .preview:has(button) { display: flex; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .selected > * { animation: reveal 390ms var(--ease-press); }
+  .dots button::before { transition: width 180ms var(--ease-press); }
+}
+
+@keyframes reveal {
+  from { opacity: 0.4; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0); }
+}

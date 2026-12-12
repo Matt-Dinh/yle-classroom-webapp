@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { ArrowLeft, Volume2 } from "lucide-react";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { Carousel } from "@/components/ui/carousel";
+import { MusicToggle } from "@/components/ui/music-toggle";
 import { Button, ButtonLink, Panel, Progress, TextField } from "@/components/ui/sunny";
 import { YleLevelBadge } from "@/components/ui/badges";
 import { APP_NAME } from "@/lib/brand";
@@ -48,6 +50,7 @@ export default function DesignSystemPage() {
               <Button disabled aria-busy="true">Đang lưu…</Button>
               <Button tone="audio" play><Volume2 className="size-5" aria-hidden="true" /> Nghe lại</Button>
               <Button tone="reward" play>Tiếp tục</Button>
+              <MusicToggle src="/hello-miss-trang.mp3" />
             </div>
             <div className="flex flex-wrap gap-2">
               <YleLevelBadge level="starters" />
@@ -65,6 +68,15 @@ export default function DesignSystemPage() {
           </Panel>
         </section>
       </div>
+      <Carousel
+        id="preview-carousel"
+        title="Băng chuyền khóa học"
+        slides={(["starters", "movers", "flyers"] as const).map((level) => ({
+          label: level,
+          preview: <span className="ss-tile block p-5"><YleLevelBadge level={level} /></span>,
+          content: <Panel className="bg-brand-soft p-5"><YleLevelBadge level={level} /></Panel>,
+        }))}
+      />
     </main>
   );
 }

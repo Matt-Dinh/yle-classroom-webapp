@@ -1,0 +1,38 @@
+.toggle {
+  width: var(--ss-touch);
+  padding-inline: 0;
+}
+
+.label { display: none; }
+
+@media (min-width: 34rem) and (max-width: 54.99rem), (min-width: 65rem) {
+  .toggle { width: 7.5rem; }
+  .label { display: inline; }
+}
+
+.bars {
+  display: flex;
+  align-items: center;
+  height: 1.25rem;
+  gap: 2px;
+}
+
+.bars span {
+  width: 3px;
+  height: 80%;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.bars span:nth-child(2) { height: 100%; animation-delay: -320ms; }
+.bars span:nth-child(3) { height: 65%; animation-delay: -120ms; }
+.bars span:nth-child(4) { height: 90%; animation-delay: -440ms; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bars span { animation: rhythm 530ms ease-in-out infinite alternate; }
+}
+
+@keyframes rhythm {
+  from { transform: scaleY(0.3); }
+  to { transform: scaleY(1); }
+}

@@ -1,8 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { strToU8, zipSync } from "fflate";
 import { getStaffSession, type StaffSession } from "@/lib/auth";
 import { resetDbForTests } from "@/lib/db/connection";
 import { PATCH } from "./[id]/route";
 import { POST as duplicate } from "./[id]/duplicate/route";
+import { POST as upload } from "./upload/route";
+import { GET as documentGet, PATCH as documentSave } from "./[id]/document/route";
 import { GET, POST } from "./route";
 
 vi.mock("@/lib/auth", async (importOriginal) => ({
@@ -37,6 +40,22 @@ function staff(role: StaffSession["role"]): StaffSession {
   return { kind: "staff", userId: "staff-test", fullName: "Kiểm thử", email: "example@example.com", role, exp: 9999999999 };
 }
 
+function fileRequest(name: string, bytes: Uint8Array, revision?: number) {
+  const form = new FormData();
+  form.set("file", new Blob([Uint8Array.from(bytes)]), name);
+  form.set("program", "global_success");
+  form.set("grade", "4");
+  if (revision) form.set("revision", String(revision));
+  return new Request("http://localhost/api/lesson-plans/upload", { method: revision ? "PATCH" : "POST", body: form });
+}
+
+function word(text: string) {
+  return zipSync({
+    "[Content_Types].xml": strToU8("<Types/>"),
+    "word/document.xml": strToU8(`<w:document><w:body><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:body></w:document>`),
+  });
+}
+
 describe("API kho giáo án", () => {
   beforeEach(() => {
     resetDbForTests();
@@ -57,6 +76,53 @@ describe("API kho giáo án", () => {
     expect((await POST(request("POST", "", input))).status).toBe(status);
     expect((await PATCH(request("PATCH", "/sample-id", { ...input, revision: 1 }), context)).status).toBe(status);
     expect((await duplicate(request("POST", "/sample-id/duplicate"), context)).status).toBe(status);
+    expect((await upload(request("POST"))).status).toBe(status);
+    expect((await documentGet(request("GET"), context)).status).toBe(status);
+    expect((await documentSave(request("PATCH"), context)).status).toBe(status);
+  });
+
+  it("lưu Word riêng, bảo toàn bản gốc, kiểm tra phiên bản và nhân bản độc lập", async () => {
+    const original = word("Bài 1");
+    const revised = word("Bài 2");
+    const response = await upload(fileRequest("Động vật.DOCX", original));
+    expect(response.status).toBe(201);
+    const { lesson } = await response.json();
+    expect(lesson).toMatchObject({ title: "Động vật", documentName: "Động vật.DOCX", grade: 4 });
+    const context = { params: Promise.resolve({ id: lesson.id }) };
+    const save = await documentSave(fileRequest(lesson.documentName, revised, lesson.revision), context);
+    expect(save.status).toBe(200);
+    expect((await documentSave(fileRequest("x.docx", original, lesson.revision), context)).status).toBe(409);
+    const current = await documentGet(request("GET"), context);
+    expect(current.headers.get("cache-control")).toContain("no-store");
+    expect(new Uint8Array(await current.arrayBuffer())).toEqual(revised);
+    const source = await documentGet(request("GET", "?original"), context);
+    expect(source.headers.get("content-disposition")).toContain("attachment");
+    expect(new Uint8Array(await source.arrayBuffer())).toEqual(original);
+
+    const copy = await (await duplicate(request("POST"), context)).json();
+    const copyContext = { params: Promise.resolve({ id: copy.lesson.id }) };
+    expect(new Uint8Array(await (await documentGet(request("GET"), copyContext)).arrayBuffer())).toEqual(revised);
+    expect((await documentSave(fileRequest("x.docx", original, copy.lesson.revision), copyContext)).status).toBe(200);
+    expect(new Uint8Array(await (await documentGet(request("GET"), context)).arrayBuffer())).toEqual(revised);
+  });
+
+  it("chỉ cho xem PDF, từ chối tệp sai định dạng, trống hoặc quá lớn", async () => {
+    const pdf = strToU8("%PDF-1.7\n%%EOF");
+    const { lesson } = await (await upload(fileRequest("Unit 1.pdf", pdf))).json();
+    const context = { params: Promise.resolve({ id: lesson.id }) };
+    const preview = await documentGet(request("GET"), context);
+    expect(preview.headers.get("content-type")).toBe("application/pdf");
+    expect(preview.headers.get("content-disposition")).toContain("inline");
+    expect((await documentSave(fileRequest("x.docx", word("x"), lesson.revision), context)).status).toBe(400);
+    for (const name of ["x.html", "x.docx", "x.ppt", "x.png", "x.pptx"]) {
+      expect((await upload(fileRequest(name, pdf))).status).toBe(400);
+    }
+    expect((await upload(fileRequest("x.pptx", word("x")))).status).toBe(400);
+    expect((await upload(fileRequest("x.txt", new Uint8Array()))).status).toBe(400);
+    const tooLarge = fileRequest("x.pdf", pdf);
+    tooLarge.headers.set("content-length", String(26 * 1024 * 1024));
+    expect((await upload(tooLarge)).status).toBe(400);
+    expect((await (await GET(request("GET"))).json()).lessons).toHaveLength(1);
   });
 
   it("chỉ lưu khối và ngày hợp lệ do giáo viên gửi", async () => {

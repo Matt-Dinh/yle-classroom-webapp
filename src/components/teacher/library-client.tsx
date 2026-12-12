@@ -270,10 +270,10 @@ export function LibraryClient({
 
         {/* Active Unit Detail + Printable Flashcards */}
         {activeUnit && (
-          <div className="lg:col-span-8 bg-surface border border-line rounded-2xl p-5 shadow-lift space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-line">
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
+          <div className="@container lg:col-span-8 bg-surface border border-line rounded-2xl p-5 shadow-lift space-y-5">
+            <div className="flex flex-col @[42rem]:flex-row @[42rem]:items-start justify-between gap-3 pb-4 border-b border-line">
+              <div className="min-w-0 space-y-1.5 break-words">
+                <div className="flex flex-wrap items-center gap-2">
                   <YleLevelBadge level={activeUnit.yleLevel} />
                   <span className="text-xs font-medium text-ink-muted">{activeUnit.topic}</span>
                 </div>
@@ -311,7 +311,7 @@ export function LibraryClient({
                 <p className="text-xs text-ink-muted">Unit này chưa có từ vựng. Hãy thêm Flashcard hoặc Import CSV.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 @[34rem]:grid-cols-2 @[58rem]:grid-cols-3 gap-3.5 print:grid-cols-2">
                 {activeUnit.vocab.map((item) => (
                   <div
                     key={item.id}
@@ -323,9 +323,9 @@ export function LibraryClient({
                       className="w-16 h-16 shrink-0"
                     />
                     <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="font-kid text-lg font-bold text-ink">{item.word}</span>
-                        <span className="font-mono text-xs text-ink-muted">{item.ipa}</span>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                        <span className="min-w-0 break-words font-kid text-lg font-bold text-ink">{item.word}</span>
+                        <span className="min-w-0 break-words font-mono text-xs text-ink-muted">{item.ipa}</span>
                       </div>
                       <div className="text-xs font-semibold text-brand">{item.meaningVi}</div>
                       <p className="text-xs text-ink-soft vn-body italic">&ldquo;{item.exampleSentence}&rdquo;</p>

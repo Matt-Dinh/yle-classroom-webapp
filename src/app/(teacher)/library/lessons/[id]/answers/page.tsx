@@ -13,7 +13,7 @@ export default async function AnswersPage({ params }: { params: Promise<{ id: st
   if (!lesson) notFound();
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="space-y-4">
       <Link href={`/library/lessons/${id}`} prefetch={false} className="no-print inline-flex items-center gap-1.5 text-sm font-semibold text-brand-hover hover:underline">
         <ArrowLeft className="size-4" aria-hidden="true" /> Về giáo án
       </Link>

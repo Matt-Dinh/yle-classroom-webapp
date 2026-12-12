@@ -181,7 +181,7 @@ export function TeacherShell({
 
       {/* Main Content Area (print-clean: removes sidebar offset on print) */}
       <main id="teacher-content" tabIndex={-1} className="min-w-0 flex-1 lg:pl-64 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8 print:pl-0 print:pb-0">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">{children}</div>
+        <div className="p-3 sm:p-4">{children}</div>
       </main>
 
       {/* Mobile Bottom Tab Bar */}

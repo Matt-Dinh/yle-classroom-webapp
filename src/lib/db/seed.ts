@@ -6,7 +6,7 @@ import type { AppSettings } from "./types";
 const demoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  schoolName: "Lớp Tiếng Anh YLE Cô Lan",
+  schoolName: "Anh Ngữ Miss Trang",
   teacherDisplayName: "Cô Nguyễn Thị Lan",
   quickTags: [
     "Phát âm tốt",

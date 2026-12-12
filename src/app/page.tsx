@@ -1,7 +1,6 @@
 import React from "react";
 import Link from "next/link";
 import {
-  ShieldCheck,
   CalendarCheck,
   Gamepad2,
   Smartphone,
@@ -14,7 +13,9 @@ import {
 } from "lucide-react";
 import { listClasses } from "@/lib/db/repository";
 import { YleLevelBadge } from "@/components/ui/badges";
-import { MascotOwl } from "@/components/illustrations";
+import { BrandMark } from "@/components/ui/brand-mark";
+import { ButtonLink, Panel } from "@/components/ui/sunny";
+import { APP_NAME } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export default function HomePage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    name: "YLE Classroom — Trợ lý số Lớp Tiếng Anh Cambridge Tiểu học",
+    name: APP_NAME,
     applicationCategory: "EducationalApplication",
     operatingSystem: "Web, iOS, Android",
     inLanguage: "vi",
@@ -33,21 +34,19 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] text-[#101828]">
+    <div className="min-h-screen bg-page text-ink">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <header className="bg-white border-b border-[#EAECF0] sticky top-0 z-20">
+      <header className="bg-surface border-b border-line sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#4F46E5] flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5 text-white" />
-            </div>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <BrandMark />
             <div>
-              <span className="text-sm font-bold heading-tight block">YLE Classroom</span>
-              <span className="text-xs text-[#667085] block">Starters · Movers · Flyers</span>
+              <span className="text-base font-bold heading-display block leading-tight sm:text-xl">{APP_NAME}</span>
+              <span className="hidden text-xs text-ink-muted sm:block">Starters · Movers · Flyers</span>
             </div>
           </div>
 
@@ -55,64 +54,47 @@ export default function HomePage() {
             {classes[0] && (
               <Link
                 href={`/play/${classes[0].slug}`}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-[#D0D5DD] bg-white text-[#344054] hover:bg-[#F9FAFB] transition"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold border border-line-strong bg-surface text-ink-strong hover:bg-page transition"
               >
-                <Gamepad2 className="w-4 h-4 text-[#58CC02]" />
+                <Gamepad2 className="w-4 h-4 text-brand" />
                 Cổng Học sinh
               </Link>
             )}
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#4F46E5] text-white hover:bg-[#4338CA] transition shadow-u-xs"
-            >
-              Đăng nhập Giáo viên
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <ButtonLink href="/login" tone="secondary" className="shrink-0">Đăng nhập</ButtonLink>
           </div>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12">
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF2FF] border border-[#E0E7FF] text-xs font-semibold text-[#4338CA]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5]" />
-              Trợ lý số Khép kín cho Lớp Tiếng Anh Tiểu học (6–11 tuổi)
+        <section className="grid items-stretch gap-5 lg:grid-cols-[1.45fr_1fr]">
+          <div className="grid content-center gap-4 rounded-[2rem_2rem_2rem_0.75rem] border border-brand-line bg-brand-soft px-5 py-7 text-ink sm:p-8 lg:p-10">
+            <div className="flex items-center gap-3">
+              <BrandMark size={72} className="ring-reward/40" />
+              <p className="text-sm font-bold text-brand">Cambridge YLE · 6–11 tuổi</p>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-bold heading-tight text-[#101828] leading-[1.18]">
-              Một thao tác điểm danh — Tự động tính học phí VietQR, giao bài YLE và gửi báo cáo Zalo
+            <h1 className="max-w-[14ch] text-[2.65rem] font-bold heading-display leading-[0.98] sm:text-6xl">
+              Học tiếng Anh cùng Miss Trang
             </h1>
-            <p className="text-sm sm:text-base text-[#475467] vn-body max-w-2xl">
-              Thiết kế theo nguyên tắc Single Source of Truth cho giáo viên dạy Cambridge YLE tại nhà:
-              giảm ≥ 60% việc hành chính lặp lại, biến bài ôn 5–10 phút thành mini-game vui cho bé và minh bạch
-              tiến độ 15 khiên theo thời gian thực cho phụ huynh.
+            <p className="max-w-[46ch] text-sm leading-relaxed text-ink-soft sm:text-base">
+              Con ôn từ vựng qua trò chơi. Ba mẹ xem tiến độ từ link lớp. Giáo viên quản lý buổi học và giao bài ở cùng một nơi.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-[#4F46E5] text-white hover:bg-[#4338CA] transition shadow-u-sm"
-              >
-                Vào không gian Giáo viên
-                <ArrowRight className="w-4 h-4" />
-              </Link>
               {classes[0] && (
-                <Link
-                  href={`/play/${classes[0].slug}`}
-                  className="font-kid duo-btn duo-btn-green inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl text-base font-bold"
-                >
-                  <Gamepad2 className="w-5 h-5" />
-                  Bé vào làm bài ôn
-                </Link>
+                <ButtonLink href="#lop-hoc">
+                  <Gamepad2 className="size-5" aria-hidden="true" />
+                  Chọn lớp để ôn bài
+                </ButtonLink>
               )}
+              <ButtonLink href="/login" tone="secondary">Vào trang giáo viên</ButtonLink>
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-white border border-[#EAECF0] rounded-2xl p-5 shadow-u-sm space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#EAECF0]">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#667085]">
-                3 Bề mặt tách quyền an toàn
+          <Panel className="space-y-4 p-5 sm:p-6">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
+              <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                Vào lớp học
               </span>
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-[#027A48] bg-[#ECFDF3] px-2 py-0.5 rounded-full">
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-good-ink bg-good-soft px-2 py-0.5 rounded-full">
                 <Lock className="w-3 h-3" />
                 Bảo vệ dữ liệu trẻ em
               </span>
@@ -121,76 +103,74 @@ export default function HomePage() {
             <div className="space-y-2.5">
               <Link
                 href="/login"
-                className="flex items-start gap-3 p-3 rounded-xl border border-[#EAECF0] hover:border-[#4F46E5] hover:bg-[#EEF2FF]/30 transition"
+                className="flex items-start gap-3 p-3 rounded-xl border border-line hover:border-brand hover:bg-brand-soft/30 transition"
               >
-                <span className="w-9 h-9 rounded-lg bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-brand-soft text-brand flex items-center justify-center shrink-0">
                   <CalendarCheck className="w-5 h-5" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-semibold text-[#101828]">Giáo viên & Trợ giảng</div>
-                  <div className="text-xs text-[#667085] mt-0.5">
+                  <div className="text-sm font-semibold text-ink">Giáo viên & Trợ giảng</div>
+                  <div className="text-xs text-ink-muted mt-0.5">
                     Điểm danh ≤ 2 phút, Học phí VietQR, Dashboard 8 KPI & Xuất Excel 4 sheet.
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-[#667085] mt-1 shrink-0" />
+                <ArrowRight className="w-4 h-4 text-ink-muted mt-1 shrink-0" />
               </Link>
 
               {classes[0] && (
                 <Link
                   href={`/play/${classes[0].slug}`}
-                  className="flex items-start gap-3 p-3 rounded-xl border-2 border-[#E5E5E5] hover:border-[#58CC02] transition"
+                  className="flex items-start gap-3 p-3 rounded-xl border-2 border-line hover:border-brand transition"
                 >
-                  <div className="w-9 h-9 shrink-0">
-                    <MascotOwl className="w-9 h-9" />
-                  </div>
+                  <BrandMark size={36} />
                   <div className="min-w-0 flex-1">
-                    <div className="font-kid text-base font-bold text-[#3C3C3C]">Học sinh 6–11 tuổi</div>
-                    <div className="text-xs text-[#667085]">
+                    <div className="font-kid text-base font-bold text-ink">Học sinh 6–11 tuổi</div>
+                    <div className="text-xs text-ink-muted">
                       Chọn Avatar + nhập mã PIN 4 số riêng để chơi 4 mini-game & luyện nói YLE.
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[#58CC02] mt-1 shrink-0" />
+                  <ArrowRight className="w-4 h-4 text-brand mt-1 shrink-0" />
                 </Link>
               )}
 
-              <div className="flex items-start gap-3 p-3 rounded-xl border border-[#EAECF0] bg-[#F9FAFB]">
-                <span className="w-9 h-9 rounded-lg bg-[#ECFDF3] text-[#027A48] flex items-center justify-center shrink-0">
+              <div className="flex items-start gap-3 p-3 rounded-xl border border-line bg-page">
+                <span className="w-9 h-9 rounded-lg bg-good-soft text-good-ink flex items-center justify-center shrink-0">
                   <Smartphone className="w-5 h-5" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-semibold text-[#101828]">Cổng Phụ huynh (Link riêng qua Zalo)</div>
-                  <div className="text-xs text-[#667085] mt-0.5">
+                  <div className="text-sm font-semibold text-ink">Cổng Phụ huynh (Link riêng qua Zalo)</div>
+                  <div className="text-xs text-ink-muted mt-0.5">
                     Mỗi gia đình nhận 1 link bảo mật riêng từ cô giáo (mở ngay không cần mật khẩu, không công khai trên trang chủ).
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          </Panel>
         </section>
 
-        <section className="space-y-4">
+        <section id="lop-hoc" className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold heading-tight text-[#101828]">
+            <h2 className="text-lg font-bold heading-display text-ink">
               Cổng luyện tập theo lớp đang mở
             </h2>
-            <span className="text-xs text-[#667085]">Bé chạm đúng lớp để nhập PIN 4 số</span>
+            <span className="text-xs text-ink-muted">Bé chạm đúng lớp để nhập PIN 4 số</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {classes.map((cls) => (
               <Link
                 key={cls.id}
                 href={`/play/${cls.slug}`}
-                className="bg-white border border-[#EAECF0] rounded-xl p-4 shadow-u-xs hover:border-[#4F46E5] transition space-y-2.5"
+                className="bg-surface border border-line rounded-xl p-4 shadow-paper hover:border-brand transition space-y-2.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <YleLevelBadge level={cls.yleLevel} />
-                  <span className="text-xs font-medium text-[#667085] tabular-nums">
+                  <span className="text-xs font-medium text-ink-muted tabular-nums">
                     {cls.studentCount ?? 0} học sinh
                   </span>
                 </div>
-                <div className="text-base font-bold text-[#101828]">{cls.name}</div>
-                <div className="text-xs text-[#475467]">{cls.scheduleText}</div>
-                <div className="pt-2 border-t border-[#EAECF0] flex items-center justify-between text-xs font-semibold text-[#4F46E5]">
+                <div className="text-base font-bold text-ink">{cls.name}</div>
+                <div className="text-xs text-ink-soft">{cls.scheduleText}</div>
+                <div className="pt-2 border-t border-line flex items-center justify-between text-xs font-semibold text-brand">
                   <span>Vào Cổng Học sinh</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
@@ -200,7 +180,7 @@ export default function HomePage() {
         </section>
 
         <section className="space-y-4">
-          <h2 className="text-lg font-bold heading-tight text-[#101828]">
+          <h2 className="text-lg font-bold heading-display text-ink">
             4 Trụ cột khép kín — Không nhập liệu 2 lần
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -232,15 +212,15 @@ export default function HomePage() {
             ].map((p) => {
               const Icon = p.icon;
               return (
-                <div key={p.code} className="bg-white border border-[#EAECF0] rounded-xl p-4 shadow-u-xs space-y-2.5">
+                <div key={p.code} className="bg-surface border border-line rounded-xl p-4 shadow-paper space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="w-8 h-8 rounded-lg bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center">
+                    <span className="w-8 h-8 rounded-lg bg-brand-soft text-brand flex items-center justify-center">
                       <Icon className="w-4 h-4" />
                     </span>
-                    <span className="text-xs font-mono font-semibold text-[#667085]">{p.code}</span>
+                    <span className="text-xs font-mono font-semibold text-ink-muted">{p.code}</span>
                   </div>
-                  <h3 className="text-sm font-bold text-[#101828]">{p.title}</h3>
-                  <p className="text-xs text-[#475467] vn-body">{p.desc}</p>
+                  <h3 className="text-sm font-bold text-ink">{p.title}</h3>
+                  <p className="text-xs text-ink-soft vn-body">{p.desc}</p>
                 </div>
               );
             })}
@@ -248,11 +228,11 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-[#EAECF0] bg-white py-5">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#667085]">
+      <footer className="border-t border-line bg-surface py-5">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-muted">
           <span className="inline-flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#12B76A]" />
-            YLE Classroom System · Chuẩn Cambridge Pre A1 Starters · A1 Movers · A2 Flyers
+            <CheckCircle2 className="w-3.5 h-3.5 text-good" />
+            {APP_NAME} · Pre A1 Starters · A1 Movers · A2 Flyers
           </span>
           <span>Offline-ready PWA · Local SQLite + Supabase RLS Migration</span>
         </div>

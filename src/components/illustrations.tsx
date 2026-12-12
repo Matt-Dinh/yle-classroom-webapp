@@ -92,33 +92,13 @@ export function StudentAvatar({ avatarId, className = "w-12 h-12" }: { avatarId:
   );
 }
 
-export function MascotOwl({ className = "w-16 h-16" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 80 80" className={className} aria-hidden="true">
-      <circle cx="40" cy="44" r="30" fill="#58CC02" />
-      <ellipse cx="40" cy="54" rx="18" ry="15" fill="#89E219" />
-      <path d="M14 26L24 14L30 28Z" fill="#58CC02" />
-      <path d="M66 26L56 14L50 28Z" fill="#58CC02" />
-      <circle cx="29" cy="39" r="10" fill="#FFFFFF" />
-      <circle cx="51" cy="39" r="10" fill="#FFFFFF" />
-      <circle cx="31" cy="39" r="5" fill="#3C3C3C" />
-      <circle cx="49" cy="39" r="5" fill="#3C3C3C" />
-      <circle cx="33" cy="37" r="1.8" fill="#FFFFFF" />
-      <circle cx="51" cy="37" r="1.8" fill="#FFFFFF" />
-      <path d="M36 46L44 46L40 53Z" fill="#FFC800" />
-      <ellipse cx="30" cy="72" rx="6" ry="3.5" fill="#FF9600" />
-      <ellipse cx="50" cy="72" rx="6" ry="3.5" fill="#FF9600" />
-    </svg>
-  );
-}
-
 export function CambridgeShieldIcon({ filled, className = "w-5 h-5" }: { filled: boolean; className?: string }) {
   return (
     <svg
       className={className}
       viewBox="0 0 24 24"
-      fill={filled ? "#FFC800" : "none"}
-      stroke={filled ? "#E5A400" : "#D0D5DD"}
+      fill={filled ? "var(--color-reward)" : "none"}
+      stroke={filled ? "var(--color-reward-deep)" : "var(--color-line-strong)"}
       strokeWidth="2"
       strokeLinejoin="round"
       aria-hidden="true"

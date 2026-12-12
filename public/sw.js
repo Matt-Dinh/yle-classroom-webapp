@@ -1,5 +1,5 @@
-const CACHE_NAME = "yle-classroom-offline-v2";
-const PRECACHE_URLS = ["/", "/manifest.webmanifest", "/icon.svg"];
+const CACHE_NAME = "yle-classroom-offline-v3";
+const PRECACHE_URLS = ["/", "/manifest.webmanifest", "/miss-trang.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -30,7 +30,7 @@ self.addEventListener("fetch", (event) => {
           url.pathname.startsWith("/_next/static/") ||
           url.pathname === "/" ||
           url.pathname === "/manifest.webmanifest" ||
-          url.pathname === "/icon.svg";
+          url.pathname === "/miss-trang.png";
         if (response.ok && !response.redirected && isCacheableStatic) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});

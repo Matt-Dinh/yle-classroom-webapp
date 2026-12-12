@@ -1,17 +1,17 @@
 {
-  "name": "YLE Classroom — Trợ lý số Lớp Tiếng Anh Cambridge",
-  "short_name": "YLE Class",
+  "name": "Anh Ngữ Miss Trang",
+  "short_name": "Miss Trang",
   "description": "Quản lý lớp học, điểm danh 1 chạm, học phí VietQR và luyện tập Cambridge YLE Starters–Movers–Flyers",
   "start_url": "/today",
   "display": "standalone",
-  "background_color": "#F9FAFB",
-  "theme_color": "#4F46E5",
+  "background_color": "#f7f9f1",
+  "theme_color": "#f7f9f1",
   "lang": "vi",
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/miss-trang.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }

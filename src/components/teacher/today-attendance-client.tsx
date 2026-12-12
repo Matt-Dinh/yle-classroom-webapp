@@ -18,6 +18,7 @@ import type { AttendanceRecord, SessionRecord, YleUnit } from "@/lib/db/types";
 import type { AttendanceStatus } from "@/lib/billing";
 import { buildZaloSummary } from "@/lib/billing";
 import { YleLevelBadge } from "@/components/ui/badges";
+import { Button } from "@/components/ui/sunny";
 import { formatDateVi, getInitials } from "@/lib/utils";
 
 type EnrichedSession = SessionRecord & {
@@ -30,18 +31,18 @@ const STATUS_META: Record<
   AttendanceStatus,
   { label: string; dot: string; bg: string; text: string; border: string }
 > = {
-  present: { label: "Có mặt", dot: "#12B76A", bg: "#ECFDF3", text: "#027A48", border: "#ABEFC6" },
-  excused: { label: "Nghỉ phép", dot: "#F79009", bg: "#FFFAEB", text: "#B54708", border: "#FEDF89" },
-  unexcused: { label: "Nghỉ KP", dot: "#F04438", bg: "#FEF3F2", text: "#B42318", border: "#FECDCA" },
-  makeup: { label: "Học bù", dot: "#0E9384", bg: "#F0FDF9", text: "#107569", border: "#99F6E0" },
-  paused: { label: "Bảo lưu", dot: "#667085", bg: "#F2F4F7", text: "#344054", border: "#D0D5DD" },
+  present: { label: "Có mặt", dot: "var(--color-good)", bg: "var(--color-good-soft)", text: "var(--color-good-ink)", border: "var(--color-good-line)" },
+  excused: { label: "Nghỉ phép", dot: "var(--color-notice)", bg: "var(--color-notice-soft)", text: "var(--color-notice-ink)", border: "var(--color-notice-line)" },
+  unexcused: { label: "Nghỉ KP", dot: "var(--color-danger)", bg: "var(--color-danger-soft)", text: "var(--color-danger-ink)", border: "var(--color-danger-line)" },
+  makeup: { label: "Học bù", dot: "var(--color-info)", bg: "var(--color-info-soft)", text: "var(--color-info-ink)", border: "var(--color-info-line)" },
+  paused: { label: "Bảo lưu", dot: "var(--color-ink-muted)", bg: "var(--color-canvas-muted)", text: "var(--color-ink-strong)", border: "var(--color-line-strong)" },
 };
 
 const AVATAR_TINTS = [
-  { bg: "#EEF2FF", fg: "#4F46E5" },
-  { bg: "#ECFDF5", fg: "#059669" },
-  { bg: "#F0F9FF", fg: "#0284C7" },
-  { bg: "#FFF6D6", fg: "#B58000" },
+  { bg: "var(--color-brand-soft)", fg: "var(--color-brand)" },
+  { bg: "var(--color-good-soft)", fg: "var(--color-good)" },
+  { bg: "var(--color-audio-soft)", fg: "var(--color-audio)" },
+  { bg: "var(--color-reward-soft)", fg: "var(--color-reward-ink)" },
 ];
 
 export function TodayAttendanceClient({
@@ -192,9 +193,9 @@ export function TodayAttendanceClient({
 
   if (!activeSession) {
     return (
-      <div className="bg-white border border-[#EAECF0] rounded-2xl p-8 text-center space-y-2">
-        <p className="text-sm font-semibold text-[#101828]">Chưa có lớp học nào đang hoạt động.</p>
-        <Link href="/classes" className="text-xs font-semibold text-[#4F46E5] underline">
+      <div className="bg-surface border border-line rounded-2xl p-8 text-center space-y-2">
+        <p className="text-sm font-semibold text-ink">Chưa có lớp học nào đang hoạt động.</p>
+        <Link href="/classes" className="text-xs font-semibold text-brand underline">
           Tạo lớp học đầu tiên →
         </Link>
       </div>
@@ -209,7 +210,7 @@ export function TodayAttendanceClient({
   return (
     <div className="space-y-5">
       {toast && (
-        <div className="fixed bottom-20 lg:bottom-6 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#101828] text-white text-xs font-medium shadow-lg">
+        <div role="status" className="fixed bottom-20 lg:bottom-6 right-5 z-50 px-4 py-2.5 rounded-xl bg-ink text-chalk text-xs font-medium shadow-lift">
           {toast}
         </div>
       )}
@@ -217,10 +218,10 @@ export function TodayAttendanceClient({
       {/* Header + Class Selector Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold heading-tight text-[#101828]">
+          <h1 className="text-xl font-bold heading-display text-ink">
             Lịch dạy hôm nay & Điểm danh 1 chạm
           </h1>
-          <p className="text-xs text-[#667085] mt-0.5">
+          <p className="text-xs text-ink-muted mt-0.5">
             Luồng B1 → B4: Chọn Unit · Điểm danh ≤ 30s · Chấm tag ≤ 2p · Tự động tính học phí & mở bài về nhà.
           </p>
         </div>
@@ -238,8 +239,8 @@ export function TodayAttendanceClient({
                 }}
                 className={`px-3.5 py-2 rounded-lg text-xs font-semibold border whitespace-nowrap transition cursor-pointer ${
                   active
-                    ? "bg-[#4F46E5] text-white border-[#4F46E5]"
-                    : "bg-white text-[#344054] border-[#EAECF0] hover:bg-[#F9FAFB]"
+                    ? "bg-leaf text-ink border-brand"
+                    : "bg-surface text-ink-strong border-line hover:bg-page"
                 }`}
               >
                 {ses.className}
@@ -250,14 +251,14 @@ export function TodayAttendanceClient({
       </div>
 
       {/* B1: Pre-class Unit Selector & Missed-Vocab Insight */}
-      <div className="bg-white border border-[#EAECF0] rounded-xl p-4 shadow-u-xs space-y-3">
+      <div className="bg-surface border border-line rounded-xl p-4 shadow-paper space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             {activeSession.yleLevel && <YleLevelBadge level={activeSession.yleLevel} />}
-            <span className="text-sm font-bold text-[#101828]">{activeSession.className}</span>
-            <span className="text-xs text-[#667085]">Ngày {formatDateVi(activeSession.sessionDate)}</span>
+            <span className="text-sm font-bold text-ink">{activeSession.className}</span>
+            <span className="text-xs text-ink-muted">Ngày {formatDateVi(activeSession.sessionDate)}</span>
             {activeSession.homeworkAssigned && (
-              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#ECFDF3] text-[#027A48]">
+              <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-good-soft text-good-ink">
                 Đã giao bài về nhà
               </span>
             )}
@@ -270,7 +271,7 @@ export function TodayAttendanceClient({
                   pathname: "/library/lessons",
                   query: { classId: activeSession.classId, plannedDate: activeSession.sessionDate },
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#C7D2FE] bg-[#EEF2FF] px-3 py-2 text-xs font-semibold text-[#4338CA] hover:bg-[#E0E7FF]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-brand-line bg-brand-soft px-3 py-2 text-xs font-semibold text-brand-hover hover:bg-brand-line"
               >
                 <NotebookPen className="size-4" aria-hidden="true" />
                 Giáo án
@@ -288,7 +289,7 @@ export function TodayAttendanceClient({
                   unitId: e.target.value || null,
                 }))
               }
-              className="px-3 py-2 rounded-lg border border-[#D0D5DD] bg-white text-xs font-semibold text-[#101828]"
+              className="px-3 py-2 rounded-lg border border-line-strong bg-surface text-xs font-semibold text-ink"
             >
               {(levelUnits.length > 0 ? levelUnits : units).map((u) => (
                 <option key={u.id} value={u.id}>
@@ -300,7 +301,7 @@ export function TodayAttendanceClient({
             {activeSession.unitId && (
               <Link
                 href={`/library/${activeSession.unitId}/present`}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[#EEF2FF] text-[#4338CA] hover:bg-[#E0E7FF] transition"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-brand-soft text-brand-hover hover:bg-brand-line transition"
               >
                 <Presentation className="w-4 h-4" />
                 Trình chiếu lớp học
@@ -310,8 +311,8 @@ export function TodayAttendanceClient({
         </div>
 
         {activeSession.missedWords.length > 0 && (
-          <div className="flex items-start gap-2.5 p-3 rounded-lg bg-[#FFFAEB] border border-[#FEDF89] text-xs text-[#7A2E0E]">
-            <AlertCircle className="w-4 h-4 text-[#F79009] shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 p-3 rounded-lg bg-notice-soft border border-notice-line text-xs text-notice-ink">
+            <AlertCircle className="w-4 h-4 text-notice shrink-0 mt-0.5" />
             <div className="vn-body">
               <strong className="font-semibold">Gợi ý ôn đầu giờ (B1):</strong> Từ kết quả bài tập về nhà tuần trước, cả lớp hay nhầm các từ:{" "}
               {activeSession.missedWords.map((w, idx) => (
@@ -327,38 +328,39 @@ export function TodayAttendanceClient({
       </div>
 
       {/* B2 & B3: 1-Tap Attendance & Quick Tag List */}
-      <div className="bg-white border border-[#EAECF0] rounded-xl overflow-hidden shadow-u-sm">
-        <div className="px-4 py-3 border-b border-[#EAECF0] flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-surface border border-line rounded-xl overflow-hidden shadow-lift">
+        <div className="px-4 py-3 border-b border-line flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <Users className="w-4 h-4 text-[#4F46E5]" />
-            <h2 className="text-sm font-semibold text-[#101828]">Danh sách điểm danh</h2>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#ECFDF3] text-[#027A48] tabular-nums">
+            <Users className="w-4 h-4 text-brand" />
+            <h2 className="text-sm font-semibold text-ink">Danh sách điểm danh</h2>
+            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-good-soft text-good-ink tabular-nums">
               {presentCount}/{activeSession.attendance.length} Có mặt
             </span>
           </div>
           <button
             type="button"
             onClick={markAllPresent}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[#D0D5DD] text-[#344054] hover:bg-[#F9FAFB] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-line-strong text-ink-strong hover:bg-page cursor-pointer"
           >
-            <CheckCheck className="w-3.5 h-3.5 text-[#12B76A]" />
+            <CheckCheck className="w-3.5 h-3.5 text-good" />
             Tất cả có mặt
           </button>
         </div>
 
-        <div className="divide-y divide-[#EAECF0]">
+        <div className="divide-y divide-line">
           {activeSession.attendance.map((rec, idx) => {
             const st = STATUS_META[rec.status] ?? STATUS_META.present;
             const tint = AVATAR_TINTS[idx % AVATAR_TINTS.length];
             const isOpen = expandedStudentId === rec.studentId;
 
             return (
-              <div key={rec.studentId} className="px-4 py-3.5 transition hover:bg-[#F9FAFB]/60">
-                <div className="flex items-center justify-between gap-2.5">
+              <div key={rec.studentId} className="px-4 py-3.5 transition hover:bg-page/60">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 sm:flex-nowrap">
                   <button
                     type="button"
                     onClick={() => setExpandedStudentId(isOpen ? "" : rec.studentId)}
-                    className="flex items-center gap-3 text-left flex-1 min-w-0 cursor-pointer"
+                    aria-expanded={isOpen}
+                    className="flex basis-full items-center gap-3 text-left min-w-0 cursor-pointer sm:flex-1"
                   >
                     <span
                       className="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
@@ -367,11 +369,11 @@ export function TodayAttendanceClient({
                       {getInitials(rec.studentName ?? "HS")}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#101828] truncate">
+                      <div className="text-sm font-semibold text-ink wrap-break-word">
                         {rec.studentName}{" "}
-                        <span className="text-xs font-normal text-[#667085]">({rec.englishName})</span>
+                        <span className="text-xs font-normal text-ink-muted">({rec.englishName})</span>
                       </div>
-                      <div className="text-xs text-[#667085] truncate mt-0.5">
+                      <div className="text-xs text-ink-muted truncate mt-0.5">
                         {rec.quickTags.length > 0
                           ? rec.quickTags.join(" · ")
                           : "Chạm tên bé để chọn nhanh tag nhận xét (≤ 3 chạm)"}
@@ -379,14 +381,14 @@ export function TodayAttendanceClient({
                     </div>
                   </button>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <div className="inline-flex items-center rounded-lg bg-[#FFF6D6] border border-[#FDE68A] overflow-hidden">
+                  <div className="flex items-center gap-2 shrink-0 max-sm:ml-auto">
+                    <div className="inline-flex items-center rounded-lg bg-reward-soft border border-reward-line overflow-hidden">
                       {rec.sessionStars > 0 && (
                         <button
                           type="button"
                           onClick={() => adjustStars(rec.studentId, -1)}
                           aria-label={`Trừ 1 sao của ${rec.studentName}`}
-                          className="px-2 py-2 text-xs font-bold text-[#B58000] hover:bg-[#FEF08A] cursor-pointer"
+                          className="px-2 py-2 text-xs font-bold text-reward-ink hover:bg-reward-soft cursor-pointer"
                         >
                           −
                         </button>
@@ -396,9 +398,9 @@ export function TodayAttendanceClient({
                         onClick={() => adjustStars(rec.studentId, 1)}
                         title="Cộng 1 sao khích lệ buổi học"
                         aria-label={`Cộng 1 sao cho ${rec.studentName}`}
-                        className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold tabular-nums text-[#B58000] hover:bg-[#FEF08A] cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold tabular-nums text-reward-ink hover:bg-reward-soft cursor-pointer"
                       >
-                        <Star className="w-3.5 h-3.5 fill-[#FFC800] text-[#E5A400]" />
+                        <Star className="w-3.5 h-3.5 fill-reward text-reward-deep" />
                         +{rec.sessionStars}
                       </button>
                     </div>
@@ -406,7 +408,7 @@ export function TodayAttendanceClient({
                     <button
                       type="button"
                       onClick={() => cycleStudentStatus(rec.studentId)}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold min-w-[96px] cursor-pointer transition"
+                      className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold min-w-[96px] cursor-pointer transition-colors"
                       style={{
                         backgroundColor: st.bg,
                         color: st.text,
@@ -420,7 +422,7 @@ export function TodayAttendanceClient({
                 </div>
 
                 {isOpen && (
-                  <div className="mt-3 pt-3 sm:pl-13 space-y-3 border-t border-dashed border-[#EAECF0]">
+                  <div className="mt-3 pt-3 sm:pl-13 space-y-3 border-t border-dashed border-line">
                     <div className="flex flex-wrap gap-1.5">
                       {quickTags.map((tag) => {
                         const active = rec.quickTags.includes(tag);
@@ -431,8 +433,8 @@ export function TodayAttendanceClient({
                             onClick={() => toggleQuickTag(rec.studentId, tag)}
                             className={`px-2.5 py-1.5 rounded-md text-xs font-medium border transition cursor-pointer ${
                               active
-                                ? "bg-[#4F46E5] text-white border-[#4F46E5]"
-                                : "bg-[#F9FAFB] text-[#344054] border-[#D0D5DD] hover:border-[#4F46E5]"
+                                ? "bg-leaf text-ink border-brand"
+                                : "bg-page text-ink-strong border-line-strong hover:border-brand"
                             }`}
                           >
                             {active ? "✓ " : "+ "}
@@ -448,15 +450,15 @@ export function TodayAttendanceClient({
                         placeholder="Ghi chú ngắn tùy chọn gửi phụ huynh (không bắt buộc)..."
                         value={rec.customNote}
                         onChange={(e) => updateCustomNote(rec.studentId, e.target.value)}
-                        className="flex-1 px-3 py-2 rounded-lg border border-[#D0D5DD] text-xs bg-white focus:outline-none focus:border-[#4F46E5]"
+                        className="flex-1 px-3 py-2 rounded-lg border border-line-strong text-xs bg-surface focus:outline-none focus:border-brand"
                       />
                       {canShareParentLink && rec.parentToken && (
                         <button
                           type="button"
                           onClick={() => copyStudentZalo(rec)}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-[#D0D5DD] text-[#344054] hover:bg-[#F9FAFB] cursor-pointer shrink-0"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-surface border border-line-strong text-ink-strong hover:bg-page cursor-pointer shrink-0"
                         >
-                          <Copy className="w-3.5 h-3.5 text-[#4F46E5]" />
+                          <Copy className="w-3.5 h-3.5 text-brand" />
                           Copy tin Zalo bé này
                         </button>
                       )}
@@ -469,30 +471,27 @@ export function TodayAttendanceClient({
         </div>
 
         {/* Sticky Footer Action Bar */}
-        <div className="px-4 py-3.5 bg-[#F9FAFB] border-t border-[#EAECF0] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2 text-xs text-[#667085]">
-            <BookOpen className="w-4 h-4 text-[#4F46E5]" />
+        <div className="px-4 py-3.5 bg-page border-t border-line flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 text-xs text-ink-muted">
+            <BookOpen className="w-4 h-4 text-brand" />
             <span>Lưu 1 lần tự động đồng bộ Điểm danh ↔ Quỹ bù ↔ Học phí ↔ Phiếu Phụ huynh.</span>
           </div>
           <div className="flex flex-col sm:flex-row gap-2">
-            <button
-              type="button"
+            <Button
+              tone="secondary"
               disabled={saving}
               onClick={() => handleSave(false)}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold bg-white border border-[#D0D5DD] text-[#344054] hover:bg-[#F9FAFB] cursor-pointer"
             >
-              <Check className="w-4 h-4 text-[#12B76A]" />
+              <Check className="w-4 h-4 text-good" />
               Chỉ lưu điểm danh
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
               disabled={saving}
               onClick={() => handleSave(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#4F46E5] text-white hover:bg-[#4338CA] disabled:opacity-60 shadow-u-xs cursor-pointer"
             >
               <Send className="w-4 h-4" />
-              {saving ? "Đang đồng bộ..." : "Lưu & Giao bài Unit cho cả lớp"}
-            </button>
+              {saving ? "Đang đồng bộ…" : "Lưu và giao bài cho cả lớp"}
+            </Button>
           </div>
         </div>
       </div>

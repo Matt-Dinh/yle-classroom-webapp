@@ -60,13 +60,13 @@ export function StudentProfileActions({
   return (
     <div className="space-y-3">
       {msg && (
-        <div className="p-2.5 rounded-lg bg-[#ECFDF3] text-[#027A48] text-xs font-medium">{msg}</div>
+        <div className="p-2.5 rounded-lg bg-good-soft text-good-ink text-xs font-medium">{msg}</div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#F9FAFB] border border-[#EAECF0]">
+      <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-page border border-line">
         <div className="text-xs min-w-0">
-          <div className="font-semibold text-[#101828]">Link Cổng Phụ huynh (Zero-Login trên Zalo)</div>
-          <div className="font-mono text-[#4F46E5] truncate mt-0.5">{parentUrl}</div>
+          <div className="font-semibold text-ink">Link Cổng Phụ huynh (Zero-Login trên Zalo)</div>
+          <div className="font-mono text-brand truncate mt-0.5">{parentUrl}</div>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -75,7 +75,7 @@ export function StudentProfileActions({
               navigator.clipboard?.writeText(parentUrl).catch(() => {});
               notify("Đã copy Link Phụ huynh!");
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#D0D5DD] text-[#344054] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface border border-line-strong text-ink-strong cursor-pointer"
           >
             <Copy className="w-3.5 h-3.5" />
             Copy link
@@ -84,7 +84,7 @@ export function StudentProfileActions({
             <button
               type="button"
               onClick={handleRotate}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[#D0D5DD] text-[#B42318] hover:bg-[#FEF3F2] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface border border-line-strong text-danger-ink hover:bg-danger-soft cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Đổi link mới
@@ -94,16 +94,16 @@ export function StudentProfileActions({
       </div>
 
       {isTeacher && (
-        <div className="flex items-center justify-between p-3 rounded-xl bg-[#F9FAFB] border border-[#EAECF0] text-xs">
+        <div className="flex items-center justify-between p-3 rounded-xl bg-page border border-line text-xs">
           <div>
-            <div className="font-semibold text-[#101828]">Quỹ buổi học bù chờ xếp</div>
-            <div className="text-[#667085]">Tự cộng khi nghỉ có phép · Trừ khi bé đi học bù</div>
+            <div className="font-semibold text-ink">Quỹ buổi học bù chờ xếp</div>
+            <div className="text-ink-muted">Tự cộng khi nghỉ có phép · Trừ khi bé đi học bù</div>
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => handleMakeup(-1)}
-              className="w-8 h-8 rounded-lg border border-[#D0D5DD] bg-white flex items-center justify-center cursor-pointer"
+              className="w-8 h-8 rounded-lg border border-line-strong bg-surface flex items-center justify-center cursor-pointer"
               aria-label="Trừ 1 buổi bù"
             >
               <Minus className="w-3.5 h-3.5" />
@@ -112,7 +112,7 @@ export function StudentProfileActions({
             <button
               type="button"
               onClick={() => handleMakeup(1)}
-              className="w-8 h-8 rounded-lg border border-[#D0D5DD] bg-white flex items-center justify-center cursor-pointer"
+              className="w-8 h-8 rounded-lg border border-line-strong bg-surface flex items-center justify-center cursor-pointer"
               aria-label="Cộng 1 buổi bù"
             >
               <Plus className="w-3.5 h-3.5" />

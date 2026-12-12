@@ -20,11 +20,11 @@ export function YleLevelBadge({ level }: { level: YleLevel }) {
 }
 
 const ATT_STYLE: Record<AttendanceStatus, { label: string; dot: string; bg: string; text: string; border: string }> = {
-  present: { label: "Có mặt", dot: "#12B76A", bg: "#ECFDF3", text: "#027A48", border: "#ABEFC6" },
-  excused: { label: "Nghỉ phép", dot: "#F79009", bg: "#FFFAEB", text: "#B54708", border: "#FEDF89" },
-  unexcused: { label: "Nghỉ KP", dot: "#F04438", bg: "#FEF3F2", text: "#B42318", border: "#FECDCA" },
-  makeup: { label: "Học bù", dot: "#0E9384", bg: "#F0FDF9", text: "#107569", border: "#99F6E0" },
-  paused: { label: "Bảo lưu", dot: "#667085", bg: "#F2F4F7", text: "#344054", border: "#D0D5DD" },
+  present: { label: "Có mặt", dot: "var(--color-good)", bg: "var(--color-good-soft)", text: "var(--color-good-ink)", border: "var(--color-good-line)" },
+  excused: { label: "Nghỉ phép", dot: "var(--color-notice)", bg: "var(--color-notice-soft)", text: "var(--color-notice-ink)", border: "var(--color-notice-line)" },
+  unexcused: { label: "Nghỉ KP", dot: "var(--color-danger)", bg: "var(--color-danger-soft)", text: "var(--color-danger-ink)", border: "var(--color-danger-line)" },
+  makeup: { label: "Học bù", dot: "var(--color-info)", bg: "var(--color-info-soft)", text: "var(--color-info-ink)", border: "var(--color-info-line)" },
+  paused: { label: "Bảo lưu", dot: "var(--color-ink-muted)", bg: "var(--color-canvas-muted)", text: "var(--color-ink-strong)", border: "var(--color-line-strong)" },
 };
 
 export function AttendanceStatusBadge({ status }: { status: AttendanceStatus }) {
@@ -49,31 +49,31 @@ export function InvoiceStatusBadge({
 }) {
   if (status === "paid") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#ECFDF3] text-[#027A48] border border-[#ABEFC6]">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#12B76A]" />
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-good-soft text-good-ink border border-good-line">
+        <span className="w-1.5 h-1.5 rounded-full bg-good" />
         Đã đóng
       </span>
     );
   }
   if (status === "pending_verify") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#4338CA] border border-[#C7D2FE]">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5]" />
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-brand-soft text-brand-hover border border-brand-line">
+        <span className="w-1.5 h-1.5 rounded-full bg-brand" />
         Chờ đối soát
       </span>
     );
   }
   if (isOverdue) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#FEF3F2] text-[#B42318] border border-[#FECDCA]">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#F04438]" />
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-danger-soft text-danger-ink border border-danger-line">
+        <span className="w-1.5 h-1.5 rounded-full bg-danger" />
         Quá hạn &gt; 10 ngày
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#FFFAEB] text-[#B54708] border border-[#FEDF89]">
-      <span className="w-1.5 h-1.5 rounded-full bg-[#F79009]" />
+    <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-notice-soft text-notice-ink border border-notice-line">
+      <span className="w-1.5 h-1.5 rounded-full bg-notice" />
       {status === "sent" ? "Chờ thanh toán" : "Bản nháp"}
     </span>
   );
@@ -99,22 +99,22 @@ export function ShieldMeter15({
 
   const verdictStyle =
     result.status === "green"
-      ? { bg: "#ECFDF3", text: "#027A48" }
+      ? { bg: "var(--color-good-soft)", text: "var(--color-good-ink)" }
       : result.status === "red"
-      ? { bg: "#FEF3F2", text: "#B42318" }
-      : { bg: "#FFFAEB", text: "#B54708" };
+      ? { bg: "var(--color-danger-soft)", text: "var(--color-danger-ink)" }
+      : { bg: "var(--color-notice-soft)", text: "var(--color-notice-ink)" };
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-[#667085]">
+        <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
           Thang điểm Cambridge YLE
         </span>
         <span
           className="text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums"
           style={{
-            backgroundColor: result.status === "red" ? "#FEF3F2" : "#FFF6D6",
-            color: result.status === "red" ? "#B42318" : "#B58000",
+            backgroundColor: result.status === "red" ? "var(--color-danger-soft)" : "var(--color-reward-soft)",
+            color: result.status === "red" ? "var(--color-danger-ink)" : "var(--color-reward-ink)",
           }}
         >
           {result.total} / 15 Khiên
@@ -124,7 +124,7 @@ export function ShieldMeter15({
       <div className="space-y-2">
         {rows.map((r) => (
           <div key={r.label} className="flex items-center justify-between text-xs">
-            <span className="font-medium text-[#475467]">{r.label}</span>
+            <span className="font-medium text-ink-soft">{r.label}</span>
             <div className="flex items-center gap-1" aria-label={`${r.label}: ${r.val} trên 5 khiên`}>
               {[1, 2, 3, 4, 5].map((n) => (
                 <CambridgeShieldIcon key={n} filled={n <= r.val} />
@@ -171,7 +171,7 @@ export function PronounceButtons({
         <button
           type="button"
           onClick={() => speakEnglishGb(text, 1.0)}
-          className="font-kid duo-btn duo-btn-blue inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold cursor-pointer"
+          className="font-kid ss-button ss-button-audio ss-button-play inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold cursor-pointer"
         >
           <Volume2 className="w-5 h-5" />
           NGHE CHUẨN
@@ -179,7 +179,7 @@ export function PronounceButtons({
         <button
           type="button"
           onClick={() => speakEnglishGb(text, 0.72)}
-          className="font-kid duo-tile inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl text-sm font-bold cursor-pointer text-[#1899D6]"
+          className="font-kid ss-tile inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl text-sm font-bold cursor-pointer text-audio"
         >
           <Clock className="w-4 h-4" />
           CHẬM 0.7x
@@ -194,7 +194,7 @@ export function PronounceButtons({
         type="button"
         onClick={() => speakEnglishGb(text, 1.0)}
         title="Nghe phát âm chuẩn Anh-Anh (1.0x)"
-        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#EEF2FF] text-[#4338CA] hover:bg-[#E0E7FF] transition cursor-pointer"
+        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-brand-soft text-brand-hover hover:bg-brand-line transition cursor-pointer"
       >
         <Volume2 className="w-3.5 h-3.5" />
         {!compact && <span>Nghe</span>}
@@ -203,7 +203,7 @@ export function PronounceButtons({
         type="button"
         onClick={() => speakEnglishGb(text, 0.72)}
         title="Nghe chậm 0.7x"
-        className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium bg-white border border-[#D0D5DD] text-[#475467] hover:bg-[#F9FAFB] transition cursor-pointer"
+        className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium bg-surface border border-line-strong text-ink-soft hover:bg-page transition cursor-pointer"
       >
         <Clock className="w-3.5 h-3.5" />
         <span>0.7x</span>

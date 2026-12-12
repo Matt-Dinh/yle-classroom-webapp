@@ -95,45 +95,45 @@ export function TuitionClient({
   return (
     <div className="space-y-5">
       {toast && (
-        <div className="fixed bottom-20 lg:bottom-6 right-5 z-50 px-4 py-2.5 rounded-xl bg-[#101828] text-white text-xs font-medium shadow-lg">
+        <div className="fixed bottom-20 lg:bottom-6 right-5 z-50 px-4 py-2.5 rounded-xl bg-ink text-chalk text-xs font-medium shadow-lg">
           {toast}
         </div>
       )}
 
       <div>
-        <h1 className="text-xl font-bold heading-tight text-[#101828]">
+        <h1 className="text-xl font-bold heading-display text-ink">
           Quản lý Học phí & Mã VietQR Tự động
         </h1>
-        <p className="text-xs text-[#667085] mt-0.5">
+        <p className="text-xs text-ink-muted mt-0.5">
           Liên thông trực tiếp từ dữ liệu điểm danh · Ngân hàng nhận: <strong>{bank.bankName}</strong> ({bank.accountNo} — {bank.accountName}).
         </p>
       </div>
 
       {/* 4 Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white border border-[#EAECF0] rounded-xl p-4 shadow-u-xs">
-          <div className="text-xs font-medium text-[#667085]">Đã thu kỳ này</div>
-          <div className="text-xl font-bold tabular-nums text-[#027A48] mt-1">{formatVnd(totalCollected)}</div>
+        <div className="bg-surface border border-line rounded-xl p-4 shadow-paper">
+          <div className="text-xs font-medium text-ink-muted">Đã thu kỳ này</div>
+          <div className="text-xl font-bold tabular-nums text-good-ink mt-1">{formatVnd(totalCollected)}</div>
         </div>
-        <div className="bg-white border border-[#EAECF0] rounded-xl p-4 shadow-u-xs">
-          <div className="text-xs font-medium text-[#667085]">Chờ thanh toán</div>
-          <div className="text-xl font-bold tabular-nums text-[#4F46E5] mt-1">{formatVnd(totalPending)}</div>
+        <div className="bg-surface border border-line rounded-xl p-4 shadow-paper">
+          <div className="text-xs font-medium text-ink-muted">Chờ thanh toán</div>
+          <div className="text-xl font-bold tabular-nums text-brand mt-1">{formatVnd(totalPending)}</div>
         </div>
-        <div className="bg-white border border-[#EAECF0] rounded-xl p-4 shadow-u-xs">
-          <div className="text-xs font-medium text-[#667085]">PH báo đã CK (Chờ soát)</div>
-          <div className="text-xl font-bold tabular-nums text-[#101828] mt-1">{verifyCnt} phiếu</div>
+        <div className="bg-surface border border-line rounded-xl p-4 shadow-paper">
+          <div className="text-xs font-medium text-ink-muted">PH báo đã CK (Chờ soát)</div>
+          <div className="text-xl font-bold tabular-nums text-ink mt-1">{verifyCnt} phiếu</div>
         </div>
-        <div className="bg-white border border-[#EAECF0] rounded-xl p-4 shadow-u-xs">
-          <div className="text-xs font-medium text-[#667085]">Quá hạn &gt; 10 ngày</div>
-          <div className={`text-xl font-bold tabular-nums mt-1 ${overdueCnt > 0 ? "text-[#B42318]" : "text-[#027A48]"}`}>
+        <div className="bg-surface border border-line rounded-xl p-4 shadow-paper">
+          <div className="text-xs font-medium text-ink-muted">Quá hạn &gt; 10 ngày</div>
+          <div className={`text-xl font-bold tabular-nums mt-1 ${overdueCnt > 0 ? "text-danger-ink" : "text-good-ink"}`}>
             {overdueCnt} phiếu
           </div>
         </div>
       </div>
 
       {/* Filter Bar + Table */}
-      <div className="bg-white border border-[#EAECF0] rounded-xl overflow-hidden shadow-u-sm">
-        <div className="px-4 py-3 border-b border-[#EAECF0] flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-surface border border-line rounded-xl overflow-hidden shadow-lift">
+        <div className="px-4 py-3 border-b border-line flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
             {(
               [
@@ -149,21 +149,21 @@ export function TuitionClient({
                 onClick={() => setFilter(key)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
                   filter === key
-                    ? "bg-[#4F46E5] text-white"
-                    : "bg-[#F9FAFB] text-[#475467] hover:text-[#101828]"
+                    ? "bg-leaf text-ink"
+                    : "bg-page text-ink-soft hover:text-ink"
                 }`}
               >
                 {label}
               </button>
             ))}
           </div>
-          <span className="text-xs text-[#667085]">{filtered.length} phiếu học phí</span>
+          <span className="text-xs text-ink-muted">{filtered.length} phiếu học phí</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-[#F9FAFB] border-b border-[#EAECF0] font-semibold text-[#667085]">
+              <tr className="bg-page border-b border-line font-semibold text-ink-muted">
                 <th className="py-2.5 px-4">Học sinh & Lớp</th>
                 <th className="py-2.5 px-4">Mô hình · Buổi</th>
                 <th className="py-2.5 px-4 text-right">Tổng cần đóng</th>
@@ -171,28 +171,28 @@ export function TuitionClient({
                 <th className="py-2.5 px-4 text-right">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EAECF0]">
+            <tbody className="divide-y divide-line">
               {filtered.map((inv) => (
-                <tr key={inv.id} className="hover:bg-[#F9FAFB]/60">
+                <tr key={inv.id} className="hover:bg-page/60">
                   <td className="py-3 px-4">
-                    <div className="font-semibold text-[#101828]">{inv.studentName}</div>
+                    <div className="font-semibold text-ink">{inv.studentName}</div>
                     <div className="flex items-center gap-1.5 mt-1">
-                      <span className="text-[#667085]">{inv.className}</span>
+                      <span className="text-ink-muted">{inv.className}</span>
                       <YleLevelBadge level={inv.yleLevel} />
                     </div>
                   </td>
                   <td className="py-3 px-4 tabular-nums">
-                    <div className="font-medium text-[#101828]">
+                    <div className="font-medium text-ink">
                       {inv.billingMode === "monthly" ? "Theo tháng" : "Gói buổi"} · {inv.billableSessions} buổi
                     </div>
-                    <div className="text-[#667085]">
+                    <div className="text-ink-muted">
                       Nghỉ phép: {inv.excusedSessions}
                       {inv.adjustmentAmount !== 0 ? ` · ĐC: ${formatVnd(inv.adjustmentAmount)}` : ""}
                     </div>
                   </td>
                   <td className="py-3 px-4 text-right tabular-nums">
-                    <div className="font-bold text-sm text-[#101828]">{formatVnd(inv.finalAmount)}</div>
-                    <div className="text-[#667085]">Hạn: {formatDateVi(inv.dueDate)}</div>
+                    <div className="font-bold text-sm text-ink">{formatVnd(inv.finalAmount)}</div>
+                    <div className="text-ink-muted">Hạn: {formatDateVi(inv.dueDate)}</div>
                   </td>
                   <td className="py-3 px-4">
                     <InvoiceStatusBadge status={inv.status} isOverdue={inv.isOverdue} />
@@ -206,16 +206,16 @@ export function TuitionClient({
                           setAdjAmt(inv.adjustmentAmount);
                           setAdjReason(inv.adjustmentReason);
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D0D5DD] bg-white font-semibold text-[#344054] hover:border-[#4F46E5] cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-line-strong bg-surface font-semibold text-ink-strong hover:border-brand cursor-pointer"
                       >
-                        <QrCode className="w-3.5 h-3.5 text-[#4F46E5]" />
+                        <QrCode className="w-3.5 h-3.5 text-brand" />
                         QR & ĐC
                       </button>
                       <button
                         type="button"
                         onClick={() => copyZaloReminder(inv)}
                         title="Copy tin nhắc Zalo"
-                        className="p-1.5 rounded-lg border border-[#D0D5DD] bg-white text-[#475467] hover:text-[#4F46E5] cursor-pointer"
+                        className="p-1.5 rounded-lg border border-line-strong bg-surface text-ink-soft hover:text-brand cursor-pointer"
                       >
                         <Copy className="w-3.5 h-3.5" />
                       </button>
@@ -223,7 +223,7 @@ export function TuitionClient({
                         <button
                           type="button"
                           onClick={() => updateInvoice(inv.id, { status: "paid" })}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#12B76A] text-white font-semibold hover:opacity-95 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-good text-chalk font-semibold hover:opacity-95 cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           Đã đóng
@@ -244,68 +244,68 @@ export function TuitionClient({
           role="dialog"
           aria-modal="true"
           aria-label={`Phiếu thu VietQR của ${activeInv.studentName}`}
-          className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-night/55 flex items-center justify-center p-4"
         >
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-surface rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-[#101828]">Phiếu thu & VietQR — {activeInv.studentName}</h3>
-                <p className="text-xs text-[#667085]">{activeInv.className} · Kỳ {activeInv.billingPeriod}</p>
+                <h3 className="text-base font-bold text-ink">Phiếu thu & VietQR — {activeInv.studentName}</h3>
+                <p className="text-xs text-ink-muted">{activeInv.className} · Kỳ {activeInv.billingPeriod}</p>
               </div>
               <button
                 type="button"
                 aria-label="Đóng cửa sổ phiếu thu"
                 onClick={() => setActiveInv(null)}
-                className="p-1.5 text-[#667085] cursor-pointer"
+                className="p-1.5 text-ink-muted cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="flex flex-col items-center p-4 rounded-xl bg-[#F9FAFB] border border-[#EAECF0] space-y-2">
+            <div className="flex flex-col items-center p-4 rounded-xl bg-page border border-line space-y-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={activeInv.qrDataUrl}
                 alt={`Mã VietQR thanh toán học phí ${activeInv.studentName}`}
-                className="w-44 h-44 bg-white p-2 rounded-xl border border-[#EAECF0]"
+                className="w-44 h-44 bg-surface p-2 rounded-xl border border-line"
               />
-              <div className="text-sm font-bold text-[#4F46E5] tabular-nums">{formatVnd(activeInv.finalAmount)}</div>
-              <div className="text-xs font-mono text-[#475467]">{activeInv.transferNote}</div>
-              <div className="text-[11px] text-[#667085]">
+              <div className="text-sm font-bold text-brand tabular-nums">{formatVnd(activeInv.finalAmount)}</div>
+              <div className="text-xs font-mono text-ink-soft">{activeInv.transferNote}</div>
+              <div className="text-[11px] text-ink-muted">
                 {bank.bankName} · {bank.accountNo} · {bank.accountName}
               </div>
             </div>
 
             {/* Occam's Razor Manual Adjustment */}
             {activeInv.status === "paid" ? (
-              <div className="p-3.5 rounded-xl border border-[#ABEFC6] bg-[#ECFDF3] text-xs text-[#027A48] font-medium">
+              <div className="p-3.5 rounded-xl border border-good-line bg-good-soft text-xs text-good-ink font-medium">
                 Phiếu học phí này đã được khóa sổ (Đã đóng). Không thể chỉnh sửa số tiền hoặc đảo trạng thái.
               </div>
             ) : (
-              <div className="p-3.5 rounded-xl border border-[#EAECF0] space-y-2.5 text-xs">
-                <div className="font-semibold text-[#101828] flex items-center gap-1.5">
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#4F46E5]" />
+              <div className="p-3.5 rounded-xl border border-line space-y-2.5 text-xs">
+                <div className="font-semibold text-ink flex items-center gap-1.5">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-brand" />
                   Điều chỉnh tay có lý do (ưu đãi / tài liệu / trừ buổi đặc biệt)
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[#667085] mb-1">Số tiền cộng/trừ (VNĐ)</label>
+                    <label className="block text-ink-muted mb-1">Số tiền cộng/trừ (VNĐ)</label>
                     <input
                       type="number"
                       step={10000}
                       value={adjAmt}
                       onChange={(e) => setAdjAmt(Number(e.target.value))}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-[#D0D5DD] tabular-nums"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-line-strong tabular-nums"
                     />
                   </div>
                   <div>
-                    <label className="block text-[#667085] mb-1">Lý do đối soát *</label>
+                    <label className="block text-ink-muted mb-1">Lý do đối soát *</label>
                     <input
                       type="text"
                       placeholder="VD: Giảm 1 buổi lễ"
                       value={adjReason}
                       onChange={(e) => setAdjReason(e.target.value)}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-[#D0D5DD]"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-line-strong"
                     />
                   </div>
                 </div>
@@ -317,7 +317,7 @@ export function TuitionClient({
                       adjustmentReason: adjReason,
                     })
                   }
-                  className="w-full py-2 rounded-lg bg-[#4F46E5] text-white font-semibold cursor-pointer"
+                  className="ss-button ss-button-primary w-full"
                 >
                   Lưu điều chỉnh & Cập nhật mã VietQR
                 </button>

@@ -127,18 +127,18 @@ export function ClassroomPresenterClient({
   return (
     <div className="space-y-5">
       {/* Presenter Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#EAECF0] rounded-2xl px-4 py-3 shadow-u-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-surface border border-line rounded-2xl px-4 py-3 shadow-paper">
         <div className="flex items-center gap-3">
           <Link
             href="/library"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475467] hover:text-[#101828]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-soft hover:text-ink"
           >
             <ArrowLeft className="w-4 h-4" />
             Kho học liệu
           </Link>
-          <span className="text-[#EAECF0]">|</span>
+          <span className="text-line">|</span>
           <YleLevelBadge level={unit.yleLevel} />
-          <span className="text-sm font-bold text-[#101828]">{unit.title}</span>
+          <span className="text-sm font-bold text-ink">{unit.title}</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -152,8 +152,8 @@ export function ClassroomPresenterClient({
               }}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
                 onlyMissed
-                  ? "bg-[#FFFAEB] border-[#F79009] text-[#B54708]"
-                  : "bg-white border-[#D0D5DD] text-[#344054]"
+                  ? "bg-notice-soft border-notice text-notice-ink"
+                  : "bg-surface border-line-strong text-ink-strong"
               }`}
             >
               <AlertCircle className="w-3.5 h-3.5" />
@@ -164,7 +164,7 @@ export function ClassroomPresenterClient({
             type="button"
             onClick={() => setTool(tool === "stars" ? "none" : "stars")}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-              tool === "stars" ? "bg-[#FFF6D6] border-[#FFC800] text-[#B58000]" : "bg-white border-[#D0D5DD]"
+              tool === "stars" ? "bg-reward-soft border-reward text-reward-ink" : "bg-surface border-line-strong"
             }`}
           >
             <Star className="w-3.5 h-3.5" />
@@ -174,7 +174,7 @@ export function ClassroomPresenterClient({
             type="button"
             onClick={() => setTool(tool === "wheel" ? "none" : "wheel")}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-              tool === "wheel" ? "bg-[#EEF2FF] border-[#4F46E5] text-[#4338CA]" : "bg-white border-[#D0D5DD]"
+              tool === "wheel" ? "bg-brand-soft border-brand text-brand-hover" : "bg-surface border-line-strong"
             }`}
           >
             <Dices className="w-3.5 h-3.5" />
@@ -184,7 +184,7 @@ export function ClassroomPresenterClient({
             type="button"
             onClick={() => setTool(tool === "timer" ? "none" : "timer")}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
-              tool === "timer" ? "bg-[#ECFDF3] border-[#12B76A] text-[#027A48]" : "bg-white border-[#D0D5DD]"
+              tool === "timer" ? "bg-good-soft border-good text-good-ink" : "bg-surface border-line-strong"
             }`}
           >
             <Timer className="w-3.5 h-3.5" />
@@ -193,10 +193,10 @@ export function ClassroomPresenterClient({
         </div>
       </div>
 
-      {/* Main Flashcard Stage — Duolingo Pure White Oversized Projection */}
+      {/* Main flashcard stage */}
       {currentCard ? (
-        <div className="bg-white border-2 border-[#E5E5E5] rounded-3xl p-6 sm:p-10 text-center space-y-6">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#667085]">
+        <div className="bg-surface border-2 border-line rounded-3xl p-6 sm:p-10 text-center space-y-6">
+          <div className="flex items-center justify-between text-xs font-semibold text-ink-muted">
             <span>Thẻ {(index % deck.length) + 1} / {deck.length}</span>
             <span>Nhấn Space hoặc chạm thẻ để lật · Phím ← / → chuyển thẻ</span>
           </div>
@@ -208,7 +208,7 @@ export function ClassroomPresenterClient({
             onKeyDown={(e) => {
               if (e.key === "Enter") setFlipped((f) => !f);
             }}
-            className="min-h-[300px] flex flex-col items-center justify-center gap-5 cursor-pointer select-none rounded-2xl p-6 transition hover:bg-[#F9FAFB]"
+            className="min-h-[300px] flex flex-col items-center justify-center gap-5 cursor-pointer select-none rounded-2xl p-6 transition hover:bg-page"
           >
             <VocabIllustration
               illustrationKey={currentCard.illustrationKey}
@@ -218,18 +218,18 @@ export function ClassroomPresenterClient({
 
             {!flipped ? (
               <div className="space-y-2">
-                <div className="font-kid text-2xl font-bold text-[#667085]">
+                <div className="font-kid text-2xl font-bold text-ink-muted">
                   What is this? — Chạm để lật đáp án
                 </div>
               </div>
             ) : (
               <div className="space-y-2.5 pop-bounce">
-                <div className="font-kid text-5xl sm:text-6xl font-bold text-[#101828] heading-tight">
+                <div className="font-kid text-5xl sm:text-6xl font-bold text-ink heading-display">
                   {currentCard.word}
                 </div>
-                <div className="font-mono text-lg text-[#4F46E5]">{currentCard.ipa}</div>
-                <div className="text-xl font-bold text-[#027A48]">{currentCard.meaningVi}</div>
-                <p className="text-base text-[#475467] max-w-xl mx-auto pt-1">
+                <div className="font-mono text-lg text-brand">{currentCard.ipa}</div>
+                <div className="text-xl font-bold text-good-ink">{currentCard.meaningVi}</div>
+                <p className="text-base text-ink-soft max-w-xl mx-auto pt-1">
                   &ldquo;{currentCard.exampleSentence}&rdquo;
                 </p>
               </div>
@@ -243,7 +243,7 @@ export function ClassroomPresenterClient({
                 setFlipped(false);
                 setIndex((i) => (i - 1 + deck.length) % deck.length);
               }}
-              className="duo-tile inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl text-sm font-bold text-[#3C3C3C] cursor-pointer"
+              className="ss-tile inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl text-sm font-bold text-ink cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5" />
               Trước
@@ -257,7 +257,7 @@ export function ClassroomPresenterClient({
                 setFlipped((f) => !f);
                 speakEnglishGb(currentCard.word, 1.0);
               }}
-              className="font-kid duo-btn duo-btn-green inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold cursor-pointer"
+              className="font-kid ss-button ss-button-primary ss-button-play inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold cursor-pointer"
             >
               <RotateCw className="w-4 h-4" />
               {flipped ? "ÚP THẺ" : "LẬT ĐÁP ÁN"}
@@ -269,7 +269,7 @@ export function ClassroomPresenterClient({
                 setFlipped(false);
                 setIndex((i) => (i + 1) % deck.length);
               }}
-              className="duo-tile inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl text-sm font-bold text-[#3C3C3C] cursor-pointer"
+              className="ss-tile inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl text-sm font-bold text-ink cursor-pointer"
             >
               Tiếp
               <ChevronRight className="w-5 h-5" />
@@ -277,28 +277,28 @@ export function ClassroomPresenterClient({
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl p-10 text-center text-sm text-[#667085]">
+        <div className="bg-surface rounded-2xl p-10 text-center text-sm text-ink-muted">
           Unit này chưa có Flashcard.
         </div>
       )}
 
       {/* Interactive Classroom Toolkit Panels */}
       {tool === "stars" && (
-        <div className="bg-white border border-[#EAECF0] rounded-2xl p-5 shadow-u-sm space-y-3">
-          <h3 className="text-sm font-bold text-[#101828]">Bảng tích sao thi đua trên lớp (1 chạm)</h3>
+        <div className="bg-surface border border-line rounded-2xl p-5 shadow-lift space-y-3">
+          <h3 className="text-sm font-bold text-ink">Bảng tích sao thi đua trên lớp (1 chạm)</h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {students.map((s) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setStarsMap((prev) => ({ ...prev, [s.id]: (prev[s.id] ?? 0) + 1 }))}
-                className="duo-tile rounded-2xl p-3.5 text-left flex items-center justify-between cursor-pointer"
+                className="ss-tile rounded-2xl p-3.5 text-left flex items-center justify-between cursor-pointer"
               >
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-[#101828] truncate">{s.fullName}</div>
-                  <div className="text-[11px] text-[#667085]">{s.englishName}</div>
+                  <div className="text-xs font-bold text-ink truncate">{s.fullName}</div>
+                  <div className="text-[11px] text-ink-muted">{s.englishName}</div>
                 </div>
-                <span className="font-kid text-base font-bold text-[#B58000] bg-[#FFF6D6] px-2.5 py-1 rounded-full tabular-nums">
+                <span className="font-kid text-base font-bold text-reward-ink bg-reward-soft px-2.5 py-1 rounded-full tabular-nums">
                   +{starsMap[s.id] ?? 0}
                 </span>
               </button>
@@ -308,16 +308,16 @@ export function ClassroomPresenterClient({
       )}
 
       {tool === "wheel" && (
-        <div className="bg-white border border-[#EAECF0] rounded-2xl p-6 shadow-u-sm text-center space-y-4">
-          <h3 className="text-sm font-bold text-[#101828]">Vòng quay gọi tên ngẫu nhiên</h3>
-          <div className="font-kid text-3xl font-bold text-[#4F46E5] min-h-[44px] flex items-center justify-center">
+        <div className="bg-surface border border-line rounded-2xl p-6 shadow-lift text-center space-y-4">
+          <h3 className="text-sm font-bold text-ink">Vòng quay gọi tên ngẫu nhiên</h3>
+          <div className="font-kid text-3xl font-bold text-brand min-h-[44px] flex items-center justify-center">
             {pickedStudent ?? "Bấm nút Quay để chọn 1 bạn trả lời!"}
           </div>
           <button
             type="button"
             disabled={spinning}
             onClick={spinLuckyWheel}
-            className="font-kid duo-btn duo-btn-gold inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-base font-bold cursor-pointer"
+            className="font-kid ss-button ss-button-reward ss-button-play inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-base font-bold cursor-pointer"
           >
             <Dices className="w-5 h-5" />
             {spinning ? "ĐANG QUAY..." : "QUAY GỌI TÊN"}
@@ -326,8 +326,8 @@ export function ClassroomPresenterClient({
       )}
 
       {tool === "timer" && (
-        <div className="bg-white border border-[#EAECF0] rounded-2xl p-6 shadow-u-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="font-mono text-4xl font-bold tabular-nums text-[#101828]">
+        <div className="bg-surface border border-line rounded-2xl p-6 shadow-lift flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="font-mono text-4xl font-bold tabular-nums text-ink">
             {mm}:{ss}
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -339,7 +339,7 @@ export function ClassroomPresenterClient({
                   setTimerRunning(false);
                   setSecondsLeft(sec);
                 }}
-                className="px-3 py-2 rounded-lg text-xs font-semibold bg-[#F9FAFB] border border-[#D0D5DD] cursor-pointer"
+                className="px-3 py-2 rounded-lg text-xs font-semibold bg-page border border-line-strong cursor-pointer"
               >
                 {sec / 60} phút
               </button>
@@ -347,7 +347,7 @@ export function ClassroomPresenterClient({
             <button
               type="button"
               onClick={() => setTimerRunning((r) => !r)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#4F46E5] text-white cursor-pointer"
+              className="ss-button ss-button-primary"
             >
               {timerRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
               {timerRunning ? "Tạm dừng" : "Bắt đầu"}
@@ -358,7 +358,7 @@ export function ClassroomPresenterClient({
                 setTimerRunning(false);
                 setSecondsLeft(180);
               }}
-              className="p-2 rounded-lg border border-[#D0D5DD] cursor-pointer"
+              className="p-2 rounded-lg border border-line-strong cursor-pointer"
               aria-label="Đặt lại đồng hồ"
             >
               <RotateCcw className="w-4 h-4" />

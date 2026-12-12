@@ -19,7 +19,9 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { VocabItem, YleUnit } from "@/lib/db/types";
-import { MascotOwl, StudentAvatar, VocabIllustration } from "@/components/illustrations";
+import { BrandMark } from "@/components/ui/brand-mark";
+import { Progress } from "@/components/ui/sunny";
+import { StudentAvatar, VocabIllustration } from "@/components/illustrations";
 import { speakEnglishGb } from "@/components/ui/badges";
 
 interface RosterKid {
@@ -449,26 +451,26 @@ export function KidPortalClient({
   // ==================== VIEW 1: AVATAR + 4-DIGIT PIN LOGIN ====================
   if (!kid) {
     return (
-      <div className="min-h-screen bg-white text-[#3C3C3C] px-4 py-8">
+      <div className="min-h-dvh bg-page text-ink px-4 py-8">
         <div className="max-w-2xl mx-auto space-y-7">
           <div className="flex items-center justify-between">
-            <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#777777] hover:text-[#3C3C3C]">
+            <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-ink">
               <ArrowLeft className="w-4 h-4" />
               Trang chủ
             </Link>
-            <span className="font-kid text-xs font-bold px-3 py-1 rounded-full bg-[#DDF4FF] text-[#1899D6]">
+            <span className="font-kid text-xs font-bold px-3 py-1 rounded-full bg-audio-soft text-audio">
               LỚP {className.toUpperCase()}
             </span>
           </div>
 
           <div className="text-center space-y-2">
             <div className="w-20 h-20 mx-auto">
-              <MascotOwl className="w-20 h-20" />
+              <BrandMark size={80} />
             </div>
-            <h1 className="font-kid text-3xl font-bold text-[#3C3C3C]">
+            <h1 className="font-kid text-3xl font-bold text-ink">
               {pickedRoster ? `Xin chào ${pickedRoster.shortName}!` : "Chào con! Con là bạn nào?"}
             </h1>
-            <p className="text-sm text-[#777777]">
+            <p className="text-sm text-ink-muted">
               {pickedRoster
                 ? "Bấm 4 số bí mật của con để mở nhiệm vụ nhé!"
                 : "Chạm vào hình nhân vật và tên của con để bắt đầu chơi ôn từ vựng"}
@@ -486,12 +488,12 @@ export function KidPortalClient({
                     setPin("");
                     setAuthError("");
                   }}
-                  className="duo-tile rounded-3xl p-5 flex flex-col items-center gap-3 cursor-pointer"
+                  className="ss-tile p-5 flex flex-col items-center gap-3 cursor-pointer"
                 >
                   <StudentAvatar avatarId={st.avatarId} className="w-16 h-16" />
                   <div className="text-center">
-                    <div className="font-kid text-lg font-bold text-[#3C3C3C]">{st.shortName}</div>
-                    <div className="text-xs font-semibold text-[#777777]">{st.englishName}</div>
+                    <div className="font-kid text-lg font-bold text-ink">{st.shortName}</div>
+                    <div className="text-xs font-semibold text-ink-muted">{st.englishName}</div>
                   </div>
                 </button>
               ))}
@@ -506,8 +508,8 @@ export function KidPortalClient({
                     {[0, 1, 2, 3].map((i) => (
                       <span
                         key={i}
-                        className="w-4 h-4 rounded-full transition-all"
-                        style={{ backgroundColor: i < pin.length ? "#58CC02" : "#E5E5E5" }}
+                        className="w-4 h-4 rounded-full motion-safe:transition-colors"
+                        style={{ backgroundColor: i < pin.length ? "var(--color-brand)" : "var(--color-line)" }}
                       />
                     ))}
                   </div>
@@ -515,7 +517,7 @@ export function KidPortalClient({
               </div>
 
               {authError && (
-                <div role="alert" className="p-3 rounded-2xl bg-[#FFF0D6] border-2 border-[#FF9600] text-center text-xs font-bold text-[#CC7800]">
+                <div role="alert" className="p-3 rounded-2xl bg-notice-soft border-2 border-notice text-center text-xs font-bold text-notice-ink">
                   {authError}
                 </div>
               )}
@@ -534,12 +536,12 @@ export function KidPortalClient({
                         : `Số ${k}`
                     }
                     onClick={() => handlePinDigit(k)}
-                    className="font-kid duo-key h-16 rounded-2xl text-2xl font-bold flex items-center justify-center cursor-pointer text-[#3C3C3C]"
+                    className="font-kid ss-key h-16 rounded-2xl text-2xl font-bold flex items-center justify-center cursor-pointer text-ink"
                   >
                     {k === "SPEAK" ? (
-                      <Volume2 className="w-6 h-6 text-[#1CB0F6]" />
+                      <Volume2 className="w-6 h-6 text-audio-fill" />
                     ) : k === "DEL" ? (
-                      <Delete className="w-6 h-6 text-[#777777]" />
+                      <Delete className="w-6 h-6 text-ink-muted" />
                     ) : (
                       k
                     )}
@@ -550,7 +552,7 @@ export function KidPortalClient({
               <button
                 type="button"
                 onClick={() => setPickedRoster(null)}
-                className="w-full py-2 text-xs font-bold text-[#777777] hover:text-[#3C3C3C] cursor-pointer"
+                className="w-full py-2 text-xs font-bold text-ink-muted hover:text-ink cursor-pointer"
               >
                 ← Chọn lại bạn khác
               </button>
@@ -563,9 +565,9 @@ export function KidPortalClient({
 
   // ==================== VIEW 2: TODAY'S MISSION HUB & MINI-GAMES ====================
   return (
-    <div className="min-h-screen bg-white text-[#3C3C3C] px-4 py-6">
+    <div className="min-h-dvh bg-page text-ink px-4 py-6">
       <div className="max-w-2xl mx-auto space-y-6">
-        <header className="flex items-center justify-between gap-3 pb-4 border-b-2 border-[#E5E5E5]">
+        <header className="flex items-center justify-between gap-3 pb-4 border-b-2 border-line">
           <div className="flex items-center gap-3">
             {mode !== "hub" ? (
               <button
@@ -574,7 +576,7 @@ export function KidPortalClient({
                   stopRecording();
                   setMode("hub");
                 }}
-                className="w-11 h-11 rounded-xl border-2 border-[#E5E5E5] flex items-center justify-center cursor-pointer"
+                className="w-11 h-11 rounded-xl border-2 border-line flex items-center justify-center cursor-pointer"
                 aria-label="Quay lại danh sách nhiệm vụ"
               >
                 <ArrowLeft className="w-5 h-5" />
@@ -583,27 +585,27 @@ export function KidPortalClient({
               <StudentAvatar avatarId={kid.avatarId} className="w-11 h-11" />
             )}
             <div>
-              <div className="font-kid text-lg font-bold text-[#3C3C3C]">{kid.fullName}</div>
-              <div className="text-xs font-semibold text-[#777777]">
+              <div className="font-kid text-lg font-bold text-ink">{kid.fullName}</div>
+              <div className="text-xs font-semibold text-ink-muted">
                 {activeUnit?.title ?? "Nhiệm vụ tiếng Anh YLE"}
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="font-kid inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-bold bg-[#FFF0D6] text-[#CC7800] tabular-nums">
-              <Flame className="w-4 h-4 fill-[#FF9600] text-[#FF9600]" />
+            <span className="font-kid inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-bold bg-notice-soft text-notice-ink tabular-nums">
+              <Flame className="w-4 h-4 fill-notice text-notice" />
               {kid.completedMissions}
             </span>
-            <span className="font-kid inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-bold bg-[#FFF6D6] text-[#B58000] tabular-nums">
-              <Star className="w-4 h-4 fill-[#FFC800] text-[#E5A400]" />
+            <span className="font-kid inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-bold bg-reward-soft text-reward-ink tabular-nums">
+              <Star className="w-4 h-4 fill-reward text-reward-deep" />
               {kid.totalStars}
             </span>
             <button
               type="button"
               onClick={handleLogoutKid}
               aria-label="Đăng xuất học sinh"
-              className="w-11 h-11 rounded-xl border-2 border-[#E5E5E5] text-[#777777] hover:text-[#3C3C3C] flex items-center justify-center cursor-pointer"
+              className="w-11 h-11 rounded-xl border-2 border-line text-ink-muted hover:text-ink flex items-center justify-center cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -611,63 +613,63 @@ export function KidPortalClient({
         </header>
 
         {missionComplete ? (
-          <div className="rounded-3xl p-8 border-2 border-[#58CC02] bg-[#D7FFB8]/40 text-center space-y-5 pop-bounce">
+          <div className="rounded-3xl p-8 border-2 border-brand bg-brand-soft/40 text-center space-y-5 pop-bounce">
             <div className="w-20 h-20 mx-auto">
-              <MascotOwl className="w-20 h-20" />
+              <BrandMark size={80} />
             </div>
-            <h2 className="font-kid text-3xl font-bold text-[#58A700]">Hoàn thành xuất sắc!</h2>
+            <h2 className="font-kid text-3xl font-bold text-brand-hover">Hoàn thành xuất sắc!</h2>
             <div className="flex items-center justify-center gap-4">
-              <div className="px-5 py-3 rounded-2xl bg-white border-2 border-[#E5E5E5]">
-                <div className="text-xs font-bold text-[#777777]">ĐIỂM ĐÚNG</div>
-                <div className="font-kid text-2xl font-bold text-[#58CC02] tabular-nums">{missionComplete.score}%</div>
+              <div className="px-5 py-3 rounded-2xl bg-surface border-2 border-line">
+                <div className="text-xs font-bold text-ink-muted">ĐIỂM ĐÚNG</div>
+                <div className="font-kid text-2xl font-bold text-brand tabular-nums">{missionComplete.score}%</div>
               </div>
-              <div className="px-5 py-3 rounded-2xl bg-white border-2 border-[#FFC800]">
-                <div className="text-xs font-bold text-[#777777]">THƯỞNG SAO</div>
-                <div className="font-kid text-2xl font-bold text-[#B58000] tabular-nums">+{missionComplete.starsEarned} sao</div>
+              <div className="px-5 py-3 rounded-2xl bg-surface border-2 border-reward">
+                <div className="text-xs font-bold text-ink-muted">THƯỞNG SAO</div>
+                <div className="font-kid text-2xl font-bold text-reward-ink tabular-nums">+{missionComplete.starsEarned} sao</div>
               </div>
             </div>
             <button
               type="button"
               onClick={() => startMode("hub")}
-              className="font-kid duo-btn duo-btn-green px-8 py-3.5 rounded-2xl text-base font-bold cursor-pointer"
+              className="font-kid ss-button ss-button-primary ss-button-play px-8 py-3.5 rounded-2xl text-base font-bold cursor-pointer"
             >
               CHỌN NHIỆM VỤ TIẾP THEO
             </button>
           </div>
         ) : mode === "hub" ? (
           <div className="space-y-5">
-            <div className="flex items-center gap-4 p-4 rounded-3xl border-2 border-[#E5E5E5]">
-              <MascotOwl className="w-16 h-16 shrink-0" />
+            <div className="flex items-center gap-4 rounded-panel rounded-bl-lg border border-brand-line bg-brand-soft p-5 text-ink">
+              <BrandMark size={64} />
               <div className="space-y-1">
-                <div className="font-kid text-xl font-bold">Nhiệm vụ 5 phút hôm nay!</div>
-                <p className="text-xs text-[#777777]">
-                  Hoàn thành mini-game bám sát <strong>{activeUnit?.title}</strong> để tích sao đổi huy hiệu nhé.
+                <h1 className="font-display text-3xl font-bold leading-tight">Luyện tập hôm nay</h1>
+                <p className="text-sm text-ink-soft">
+                  Chọn một bài để ôn <strong>{activeUnit?.title}</strong> và nhận sao.
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {[
-                { id: "flashcard" as const, title: "1. Ôn Flashcard Audio", sub: "Xem tranh & nghe đọc chuẩn Cambridge", color: "#1CB0F6" },
-                { id: "listen_tap" as const, title: "2. Nghe – Chọn hình", sub: "Chuẩn bài thi YLE Listening Part 1", color: "#58CC02" },
-                { id: "word_builder" as const, title: "3. Ghép chữ cái", sub: "Luyện đánh vần chuẩn Reading & Writing", color: "#FF9600" },
-                { id: "read_match" as const, title: "4. Đọc – Chọn Đúng/Sai", sub: "Nhìn tranh và chọn YES hoặc NO", color: "#7C3AED" },
+                { id: "flashcard" as const, title: "Thẻ từ vựng", sub: "Xem tranh & nghe đọc chuẩn Cambridge", color: "var(--color-audio-soft)" },
+                { id: "listen_tap" as const, title: "Nghe và chọn hình", sub: "Chuẩn bài thi YLE Listening Part 1", color: "var(--color-brand-soft)" },
+                { id: "word_builder" as const, title: "Ghép chữ", sub: "Luyện đánh vần chuẩn Reading & Writing", color: "var(--color-notice-soft)" },
+                { id: "read_match" as const, title: "Đọc và chọn đúng, sai", sub: "Nhìn tranh và chọn YES hoặc NO", color: "var(--color-flyers-soft)" },
               ].map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => startMode(m.id)}
-                  className="duo-tile rounded-3xl p-5 text-left space-y-2 cursor-pointer"
+                  className="ss-tile p-5 text-left space-y-2 cursor-pointer"
                 >
                   <span
-                    className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full text-white"
+                    className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full text-ink"
                     style={{ backgroundColor: m.color }}
                   >
                     <Sparkles className="w-3.5 h-3.5" />
                     +3 sao
                   </span>
-                  <div className="font-kid text-xl font-bold text-[#3C3C3C]">{m.title}</div>
-                  <div className="text-xs text-[#777777]">{m.sub}</div>
+                  <div className="font-kid text-xl font-bold text-ink">{m.title}</div>
+                  <div className="text-xs text-ink-muted">{m.sub}</div>
                 </button>
               ))}
             </div>
@@ -675,28 +677,23 @@ export function KidPortalClient({
             <button
               type="button"
               onClick={() => startMode("speaking")}
-              className="w-full duo-tile rounded-3xl p-5 flex items-center justify-between gap-4 cursor-pointer"
+              className="w-full ss-tile p-5 flex items-center justify-between gap-4 cursor-pointer"
             >
               <div className="flex items-center gap-3.5 text-left">
-                <span className="w-12 h-12 rounded-2xl bg-[#FFF0D6] text-[#FF9600] flex items-center justify-center shrink-0">
+                <span className="w-12 h-12 rounded-2xl bg-notice-soft text-notice flex items-center justify-center shrink-0">
                   <Mic className="w-6 h-6" />
                 </span>
                 <div>
-                  <div className="font-kid text-xl font-bold text-[#3C3C3C]">5. Luyện nói Speaking (Ghi âm 30 giây)</div>
-                  <div className="text-xs text-[#777777]">Thu âm câu trả lời gửi cô giáo nghe chấm sao!</div>
+                  <div className="font-kid text-xl font-bold text-ink">Luyện nói</div>
+                  <div className="text-xs text-ink-muted">Thu âm câu trả lời gửi cô giáo nghe chấm sao!</div>
                 </div>
               </div>
-              <Trophy className="w-6 h-6 text-[#FFC800] shrink-0" />
+              <Trophy className="w-6 h-6 text-reward shrink-0" />
             </button>
           </div>
         ) : mode === "flashcard" && currentWord ? (
           <div className="space-y-5 text-center">
-            <div className="h-4 rounded-full bg-[#E5E5E5] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#58CC02] transition-all"
-                style={{ width: `${((roundIdx + 1) / gameWords.length) * 100}%` }}
-              />
-            </div>
+            <Progress label="Thẻ từ" value={roundIdx + 1} max={gameWords.length} />
 
             <div
               role="button"
@@ -708,18 +705,18 @@ export function KidPortalClient({
               onKeyDown={(e) => {
                 if (e.key === "Enter" || e.key === " ") setCardFlipped((f) => !f);
               }}
-              className="duo-tile rounded-3xl p-8 min-h-[280px] flex flex-col items-center justify-center gap-4 cursor-pointer"
+              className="ss-tile p-8 min-h-[280px] flex flex-col items-center justify-center gap-4 cursor-pointer"
             >
               <VocabIllustration illustrationKey={currentWord.illustrationKey} word={currentWord.word} className="w-32 h-32" />
-              <div className="font-kid text-4xl font-bold text-[#3C3C3C]">{currentWord.word}</div>
+              <div className="font-kid text-4xl font-bold text-ink">{currentWord.word}</div>
               {cardFlipped ? (
                 <div className="space-y-1">
-                  <div className="font-mono text-sm text-[#1899D6]">{currentWord.ipa}</div>
-                  <div className="text-lg font-bold text-[#58A700]">{currentWord.meaningVi}</div>
-                  <p className="text-xs text-[#777777]">{currentWord.exampleSentence}</p>
+                  <div className="font-mono text-sm text-audio">{currentWord.ipa}</div>
+                  <div className="text-lg font-bold text-brand-hover">{currentWord.meaningVi}</div>
+                  <p className="text-xs text-ink-muted">{currentWord.exampleSentence}</p>
                 </div>
               ) : (
-                <span className="text-xs font-bold text-[#1899D6]">Chạm vào thẻ để xem nghĩa tiếng Việt</span>
+                <span className="text-xs font-bold text-audio">Chạm vào thẻ để xem nghĩa tiếng Việt</span>
               )}
             </div>
 
@@ -727,7 +724,7 @@ export function KidPortalClient({
               <button
                 type="button"
                 onClick={() => speakEnglishGb(currentWord.word, 1.0)}
-                className="font-kid duo-btn duo-btn-blue inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold cursor-pointer"
+                className="font-kid ss-button ss-button-audio ss-button-play inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold cursor-pointer"
               >
                 <Volume2 className="w-5 h-5" />
                 NGHE LẠI
@@ -744,7 +741,7 @@ export function KidPortalClient({
                     setCardFlipped(false);
                   }
                 }}
-                className="font-kid duo-btn duo-btn-green inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold cursor-pointer"
+                className="font-kid ss-button ss-button-primary ss-button-play inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-bold cursor-pointer"
               >
                 <Check className="w-5 h-5" />
                 {roundIdx + 1 >= gameWords.length ? "HOÀN THÀNH" : "TỪ TIẾP THEO"}
@@ -753,12 +750,7 @@ export function KidPortalClient({
           </div>
         ) : mode === "listen_tap" && currentWord ? (
           <div className="space-y-5">
-            <div className="h-4 rounded-full bg-[#E5E5E5] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#58CC02] transition-all"
-                style={{ width: `${((roundIdx + 1) / gameWords.length) * 100}%` }}
-              />
-            </div>
+            <Progress label="Câu" value={roundIdx + 1} max={gameWords.length} />
 
             <div className="text-center space-y-3">
               <h2 className="font-kid text-2xl font-bold">Nghe và chạm vào đúng hình nhé!</h2>
@@ -766,7 +758,7 @@ export function KidPortalClient({
                 <button
                   type="button"
                   onClick={() => speakEnglishGb(currentWord.word, 1.0)}
-                  className="font-kid duo-btn duo-btn-blue inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl text-base font-bold cursor-pointer"
+                  className="font-kid ss-button ss-button-audio ss-button-play inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl text-base font-bold cursor-pointer"
                 >
                   <Volume2 className="w-5 h-5" />
                   NGHE TỪ MẪU
@@ -774,7 +766,7 @@ export function KidPortalClient({
                 <button
                   type="button"
                   onClick={() => speakEnglishGb(currentWord.word, 0.7)}
-                  className="font-kid duo-tile inline-flex items-center gap-1.5 px-4 py-3.5 rounded-2xl text-sm font-bold text-[#1899D6] cursor-pointer"
+                  className="font-kid ss-tile inline-flex items-center gap-1.5 px-4 py-3.5 rounded-2xl text-sm font-bold text-audio cursor-pointer"
                 >
                   <Clock className="w-4 h-4" />
                   CHẬM 0.7x
@@ -785,7 +777,7 @@ export function KidPortalClient({
                   role="status"
                   aria-live="polite"
                   className="text-sm font-bold"
-                  style={{ color: feedback.tone === "good" ? "#58A700" : "#CC7800" }}
+                  style={{ color: feedback.tone === "good" ? "var(--color-brand-hover)" : "var(--color-notice-ink)" }}
                 >
                   {feedback.text}
                 </div>
@@ -799,24 +791,19 @@ export function KidPortalClient({
                   type="button"
                   disabled={isAdvancing}
                   onClick={() => handleListenPick(opt)}
-                  className={`duo-tile rounded-3xl p-5 flex flex-col items-center justify-center gap-2.5 min-h-[150px] cursor-pointer disabled:opacity-75 ${
+                  className={`ss-tile p-5 flex flex-col items-center justify-center gap-2.5 min-h-[150px] cursor-pointer disabled:opacity-75 ${
                     shakeId === opt.id ? "shake-gentle" : ""
                   }`}
                 >
                   <VocabIllustration illustrationKey={opt.illustrationKey} word={opt.word} className="w-20 h-20" />
-                  <span className="font-kid text-lg font-bold text-[#3C3C3C]">{opt.meaningVi}</span>
+                  <span className="font-kid text-lg font-bold text-ink">{opt.meaningVi}</span>
                 </button>
               ))}
             </div>
           </div>
         ) : mode === "word_builder" && currentWord ? (
           <div className="space-y-5 text-center">
-            <div className="h-4 rounded-full bg-[#E5E5E5] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#58CC02] transition-all"
-                style={{ width: `${((roundIdx + 1) / gameWords.length) * 100}%` }}
-              />
-            </div>
+            <Progress label="Từ" value={roundIdx + 1} max={gameWords.length} />
 
             <div className="flex flex-col items-center gap-2">
               <VocabIllustration illustrationKey={currentWord.illustrationKey} word={currentWord.word} className="w-24 h-24" />
@@ -824,7 +811,7 @@ export function KidPortalClient({
               <button
                 type="button"
                 onClick={() => speakEnglishGb(currentWord.word, 0.9)}
-                className="text-xs font-bold text-[#1899D6] inline-flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-audio inline-flex items-center gap-1 cursor-pointer"
               >
                 <Volume2 className="w-4 h-4" /> Nghe gợi ý phát âm
               </button>
@@ -836,8 +823,8 @@ export function KidPortalClient({
                   key={idx}
                   className="font-kid w-11 h-12 rounded-xl border-2 flex items-center justify-center text-2xl font-bold uppercase"
                   style={{
-                    borderColor: selectedTileKeys[idx] ? "#1CB0F6" : "#E5E5E5",
-                    backgroundColor: selectedTileKeys[idx] ? "#DDF4FF" : "#FAFAFA",
+                    borderColor: selectedTileKeys[idx] ? "var(--color-audio-fill)" : "var(--color-line)",
+                    backgroundColor: selectedTileKeys[idx] ? "var(--color-audio-soft)" : "var(--color-page)",
                   }}
                 >
                   {selectedTileKeys[idx]?.ch ?? ""}
@@ -850,7 +837,7 @@ export function KidPortalClient({
                 role="status"
                 aria-live="polite"
                 className="text-sm font-bold"
-                style={{ color: feedback.tone === "good" ? "#58A700" : "#CC7800" }}
+                style={{ color: feedback.tone === "good" ? "var(--color-brand-hover)" : "var(--color-notice-ink)" }}
               >
                 {feedback.text}
               </div>
@@ -865,7 +852,7 @@ export function KidPortalClient({
                     type="button"
                     disabled={used || isAdvancing}
                     onClick={() => handleWordBuilderLetter(item)}
-                    className={`font-kid duo-key w-12 h-12 rounded-2xl text-xl font-bold uppercase cursor-pointer ${
+                    className={`font-kid ss-key w-12 h-12 rounded-2xl text-xl font-bold uppercase cursor-pointer ${
                       used ? "opacity-30 cursor-not-allowed" : ""
                     }`}
                   >
@@ -881,7 +868,7 @@ export function KidPortalClient({
                 setSelectedTileKeys([]);
                 setFeedback(null);
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#777777] hover:text-[#3C3C3C] cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-ink-muted hover:text-ink cursor-pointer"
             >
               <RotateCw className="w-3.5 h-3.5" />
               Xóa ghép lại
@@ -889,16 +876,11 @@ export function KidPortalClient({
           </div>
         ) : mode === "read_match" && currentWord && readStatement ? (
           <div className="space-y-6 text-center">
-            <div className="h-4 rounded-full bg-[#E5E5E5] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#58CC02] transition-all"
-                style={{ width: `${((roundIdx + 1) / gameWords.length) * 100}%` }}
-              />
-            </div>
+            <Progress label="Câu" value={roundIdx + 1} max={gameWords.length} />
 
-            <div className="duo-tile rounded-3xl p-6 flex flex-col items-center gap-4">
+            <div className="ss-tile p-6 flex flex-col items-center gap-4">
               <VocabIllustration illustrationKey={currentWord.illustrationKey} word={currentWord.word} className="w-28 h-28" />
-              <div className="font-kid text-3xl font-bold text-[#3C3C3C]">{readStatement.sentence}</div>
+              <div className="font-kid text-3xl font-bold text-ink">{readStatement.sentence}</div>
             </div>
 
             {feedback && (
@@ -906,7 +888,7 @@ export function KidPortalClient({
                 role="status"
                 aria-live="polite"
                 className="text-sm font-bold"
-                style={{ color: feedback.tone === "good" ? "#58A700" : "#CC7800" }}
+                style={{ color: feedback.tone === "good" ? "var(--color-brand-hover)" : "var(--color-notice-ink)" }}
               >
                 {feedback.text}
               </div>
@@ -917,7 +899,7 @@ export function KidPortalClient({
                 type="button"
                 disabled={isAdvancing}
                 onClick={() => handleReadMatchAnswer(true)}
-                className="font-kid duo-btn duo-btn-green py-4 rounded-2xl text-xl font-bold cursor-pointer disabled:opacity-70"
+                className="font-kid ss-button ss-button-primary ss-button-play py-4 rounded-2xl text-xl font-bold cursor-pointer disabled:opacity-70"
               >
                 YES (ĐÚNG)
               </button>
@@ -925,16 +907,16 @@ export function KidPortalClient({
                 type="button"
                 disabled={isAdvancing}
                 onClick={() => handleReadMatchAnswer(false)}
-                className="font-kid duo-btn duo-btn-gold py-4 rounded-2xl text-xl font-bold cursor-pointer disabled:opacity-70"
+                className="font-kid ss-button ss-button-reward ss-button-play py-4 rounded-2xl text-xl font-bold cursor-pointer disabled:opacity-70"
               >
                 NO (SAI)
               </button>
             </div>
           </div>
         ) : (
-          <div className="rounded-3xl p-6 border-2 border-[#E5E5E5] text-center space-y-5">
+          <div className="rounded-3xl p-6 border-2 border-line text-center space-y-5">
             <h2 className="font-kid text-2xl font-bold">Luyện nói Speaking YLE (tối đa 30 giây)</h2>
-            <p className="text-sm text-[#475467]">
+            <p className="text-sm text-ink-soft">
               Con hãy bấm nút ghi âm và nói to 2 câu tiếng Anh giới thiệu từ mới trong <strong>{activeUnit?.title}</strong> nhé!
             </p>
             <div className="flex flex-wrap justify-center gap-2">
@@ -943,7 +925,7 @@ export function KidPortalClient({
                   key={w.id}
                   type="button"
                   onClick={() => speakEnglishGb(w.exampleSentence, 0.9)}
-                  className="px-3 py-1.5 rounded-full bg-[#DDF4FF] text-[#1899D6] text-xs font-bold cursor-pointer"
+                  className="px-3 py-1.5 rounded-full bg-audio-soft text-audio text-xs font-bold cursor-pointer"
                 >
                   {w.word}
                 </button>
@@ -951,12 +933,12 @@ export function KidPortalClient({
             </div>
 
             {speakingSubmitted ? (
-              <div className="p-4 rounded-2xl bg-[#D7FFB8] text-[#58A700] font-kid text-lg font-bold">
+              <div className="p-4 rounded-2xl bg-brand-soft text-brand-hover font-kid text-lg font-bold">
                 Đã gửi bài ghi âm tới cô giáo! Cô sẽ nghe và tặng sao cho con nhé!
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="font-mono text-2xl font-bold tabular-nums text-[#3C3C3C]">
+                <div className="font-mono text-2xl font-bold tabular-nums text-ink">
                   00:{String(recSeconds).padStart(2, "0")} / 00:30
                 </div>
 
@@ -964,7 +946,7 @@ export function KidPortalClient({
                   <button
                     type="button"
                     onClick={startRecording}
-                    className="font-kid duo-btn duo-btn-blue inline-flex items-center gap-2 px-6 py-4 rounded-2xl text-base font-bold cursor-pointer"
+                    className="font-kid ss-button ss-button-audio ss-button-play inline-flex items-center gap-2 px-6 py-4 rounded-2xl text-base font-bold cursor-pointer"
                   >
                     <Mic className="w-5 h-5" />
                     BẮT ĐẦU GHI ÂM
@@ -973,9 +955,9 @@ export function KidPortalClient({
                   <button
                     type="button"
                     onClick={stopRecording}
-                    className="font-kid inline-flex items-center gap-2 px-6 py-4 rounded-2xl text-base font-bold bg-[#FF4B4B] text-white cursor-pointer"
+                    className="font-kid inline-flex items-center gap-2 px-6 py-4 rounded-2xl text-base font-bold bg-danger text-chalk cursor-pointer"
                   >
-                    <Square className="w-5 h-5 fill-white" />
+                    <Square className="w-5 h-5 fill-chalk" />
                     DỪNG GHI ÂM
                   </button>
                 )}
@@ -986,14 +968,14 @@ export function KidPortalClient({
                   </div>
                 )}
 
-                {feedback && <div className="text-xs font-bold text-[#CC7800]">{feedback.text}</div>}
+                {feedback && <div className="text-xs font-bold text-notice-ink">{feedback.text}</div>}
 
                 <div>
                   <button
                     type="button"
                     disabled={!audioDataUrl || speakingSubmitting}
                     onClick={submitSpeaking}
-                    className="font-kid duo-btn duo-btn-green px-6 py-3 rounded-2xl text-sm font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="font-kid ss-button ss-button-primary ss-button-play px-6 py-3 rounded-2xl text-sm font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {speakingSubmitting ? "ĐANG GỬI..." : "NỘP BÀI GHI ÂM CHO CÔ GIÁO"}
                   </button>

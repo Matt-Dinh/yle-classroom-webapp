@@ -11,7 +11,7 @@ import { listMockExams, listStudents, listTuitionInvoices } from "./db/repositor
  */
 export async function buildFullExcelExport(): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "YLE Classroom Web App";
+  workbook.creator = "Anh Ngữ Miss Trang";
   workbook.created = new Date();
 
   const headerStyle: Partial<ExcelJS.Style> = {

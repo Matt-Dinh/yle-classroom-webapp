@@ -10,10 +10,10 @@ import { formatDateVi } from "@/lib/utils";
 import { emptyWorksheet, worksheetSchema, type Worksheet } from "@/lib/worksheet";
 import { WorksheetEditor } from "./worksheet-editor";
 
-const field = "w-full rounded-lg border border-[#D0D5DD] bg-white px-3 py-2 text-sm text-[#101828]";
-const label = "block space-y-1 text-sm font-medium text-[#344054]";
-const secondaryButton = "inline-flex items-center gap-1.5 rounded-lg border border-[#D0D5DD] bg-white px-3 py-2 text-sm font-semibold text-[#344054] hover:bg-[#F9FAFB] disabled:opacity-60";
-const primaryButton = "inline-flex items-center gap-1.5 rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4338CA] disabled:opacity-60";
+const field = "w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink";
+const label = "block space-y-1 text-sm font-medium text-ink-strong";
+const secondaryButton = "inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm font-semibold text-ink-strong hover:bg-page disabled:opacity-60";
+const primaryButton = "ss-button ss-button-primary";
 
 const sections = [
   { name: "objectives", label: "Mục tiêu", rows: 2 },
@@ -160,7 +160,7 @@ export function LessonEditor({
   const feedback = status ? (
     <div
       role={status.kind === "notice" ? "status" : "alert"}
-      className={status.kind === "notice" ? "rounded-lg bg-[#ECFDF3] p-3 text-sm text-[#027A48]" : "rounded-lg border border-[#FECDCA] bg-[#FEF3F2] p-3 text-sm text-[#B42318]"}
+      className={status.kind === "notice" ? "rounded-lg bg-good-soft p-3 text-sm text-good-ink" : "rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger-ink"}
     >
       <p>{status.message}</p>
       {status.kind === "conflict" && saved && (
@@ -178,11 +178,11 @@ export function LessonEditor({
   return (
     <div className="mx-auto max-w-4xl space-y-5">
       <header>
-        <Link href="/library/lessons" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4338CA] hover:underline">
+        <Link href="/library/lessons" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-hover hover:underline">
           <ArrowLeft className="size-4" aria-hidden="true" /> Giáo án
         </Link>
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-          <h1 className="min-w-0 break-words text-2xl font-bold heading-tight text-[#101828]">
+          <h1 className="min-w-0 break-words text-2xl font-bold heading-display text-ink">
             {saved ? editing ? "Sửa giáo án" : saved.title : "Tạo giáo án"}
           </h1>
           {saved && !editing && (
@@ -201,8 +201,8 @@ export function LessonEditor({
       {editing ? (
         <form onSubmit={save} aria-busy={busy} className="space-y-4">
           <fieldset disabled={busy} className="space-y-4">
-            <section className="rounded-xl border border-[#EAECF0] bg-white p-4 shadow-u-xs sm:p-5" aria-labelledby="lesson-details-title">
-              <h2 id="lesson-details-title" className="mb-3 text-base font-bold text-[#101828]">Thông tin bài dạy</h2>
+            <section className="rounded-xl border border-line bg-surface p-4 shadow-paper sm:p-5" aria-labelledby="lesson-details-title">
+              <h2 id="lesson-details-title" className="mb-3 text-base font-bold text-ink">Thông tin bài dạy</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className={label}>
                   <span>Tên giáo án</span>
@@ -276,10 +276,10 @@ export function LessonEditor({
               </div>
             </section>
 
-            <section className="space-y-3 rounded-xl border border-[#EAECF0] bg-white p-4 shadow-u-xs sm:p-5" aria-labelledby="lesson-content-title">
+            <section className="space-y-3 rounded-xl border border-line bg-surface p-4 shadow-paper sm:p-5" aria-labelledby="lesson-content-title">
               <div>
-                <h2 id="lesson-content-title" className="text-base font-bold text-[#101828]">Nội dung giáo án</h2>
-                <p className="mt-1 text-sm text-[#475467]">Bạn có thể dán nội dung từ Word hoặc PDF vào từng phần.</p>
+                <h2 id="lesson-content-title" className="text-base font-bold text-ink">Nội dung giáo án</h2>
+                <p className="mt-1 text-sm text-ink-soft">Bạn có thể dán nội dung từ Word hoặc PDF vào từng phần.</p>
               </div>
               {sections.map((section) => (
                 <label key={section.name} className={label}>
@@ -330,26 +330,26 @@ function LessonDetail({ lesson, classes, units }: { lesson: LessonPlan; classes:
 
   return (
     <>
-      <dl className="grid gap-3 rounded-xl border border-[#EAECF0] bg-white p-4 shadow-u-xs sm:grid-cols-2 sm:p-5">
+      <dl className="grid gap-3 rounded-xl border border-line bg-surface p-4 shadow-paper sm:grid-cols-2 sm:p-5">
         {details.filter(({ value }) => value).map(({ title, value }) => (
           <div key={title} className="min-w-0">
-            <dt className="text-xs font-semibold text-[#667085]">{title}</dt>
-            <dd className="mt-0.5 break-words text-sm font-medium text-[#101828]">{value}</dd>
+            <dt className="text-xs font-semibold text-ink-muted">{title}</dt>
+            <dd className="mt-0.5 break-words text-sm font-medium text-ink">{value}</dd>
           </div>
         ))}
       </dl>
-      <div className="space-y-5 rounded-xl border border-[#EAECF0] bg-white p-4 shadow-u-xs sm:p-5">
+      <div className="space-y-5 rounded-xl border border-line bg-surface p-4 shadow-paper sm:p-5">
         {sections.some(({ name }) => lesson[name].trim()) ? sections.filter(({ name }) => lesson[name].trim()).map((section) => (
           <section key={section.name}>
-            <h2 className="font-bold text-[#101828]">{section.label}</h2>
-            <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#344054]">{lesson[section.name]}</p>
+            <h2 className="font-bold text-ink">{section.label}</h2>
+            <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-strong">{lesson[section.name]}</p>
           </section>
-        )) : <p className="text-sm text-[#475467]">Chưa có nội dung. Mở phần sửa để thêm dàn ý và hoạt động.</p>}
+        )) : <p className="text-sm text-ink-soft">Chưa có nội dung. Mở phần sửa để thêm dàn ý và hoạt động.</p>}
       </div>
-      <section aria-labelledby="lesson-worksheet-title" className="space-y-3 rounded-xl border border-[#EAECF0] bg-white p-4 shadow-u-xs sm:p-5">
+      <section aria-labelledby="lesson-worksheet-title" className="space-y-3 rounded-xl border border-line bg-surface p-4 shadow-paper sm:p-5">
         <div>
-          <h2 id="lesson-worksheet-title" className="font-bold text-[#101828]">Phiếu bài tập</h2>
-          <p className="mt-1 text-sm text-[#475467]">{lesson.worksheet.questions.length > 0
+          <h2 id="lesson-worksheet-title" className="font-bold text-ink">Phiếu bài tập</h2>
+          <p className="mt-1 text-sm text-ink-soft">{lesson.worksheet.questions.length > 0
             ? `${lesson.worksheet.questions.length} câu đã lưu`
             : "Chưa có câu hỏi. Mở phần sửa giáo án để soạn phiếu."}</p>
         </div>

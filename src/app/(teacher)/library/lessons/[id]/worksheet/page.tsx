@@ -24,13 +24,13 @@ export default async function WorksheetPage({ params }: { params: Promise<{ id: 
   return (
     <div className="mx-auto max-w-3xl print:max-w-none">
       <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
-        <Link href={`/library/lessons/${id}`} prefetch={false} className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4338CA] hover:underline">
+        <Link href={`/library/lessons/${id}`} prefetch={false} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-hover hover:underline">
           <ArrowLeft className="size-4" aria-hidden="true" /> Về giáo án
         </Link>
         {questions.length > 0 && <WorksheetPrintButton />}
       </div>
-      <article className={`${styles.sheet} rounded-xl border border-[#EAECF0] bg-white p-5 shadow-u-xs sm:p-8`}>
-        <header className={`${styles.heading} mb-5 space-y-3 border-b border-[#D0D5DD] pb-4`}>
+      <article className={`${styles.sheet} rounded-xl border border-line bg-surface p-5 shadow-paper sm:p-8`}>
+        <header className={`${styles.heading} mb-5 space-y-3 border-b border-line-strong pb-4`}>
           <p className="text-sm font-semibold">Phiếu bài tập</p>
           <h1 className="text-2xl font-bold">{lesson.title}</h1>
           {questions.length > 0 && <p className="text-sm">Họ và tên ________________________ Lớp __________ Ngày __________</p>}

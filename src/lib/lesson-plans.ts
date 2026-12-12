@@ -41,4 +41,11 @@ export const lessonFiltersSchema = z.object({
 
 export type LessonInput = z.infer<typeof lessonInputSchema>;
 export type LessonFilters = z.infer<typeof lessonFiltersSchema>;
-export type LessonPlan = LessonInput & { id: string; revision: number; createdAt: string; updatedAt: string; worksheet: Worksheet };
+export type LessonPlan = LessonInput & {
+  id: string;
+  revision: number;
+  createdAt: string;
+  updatedAt: string;
+  worksheet: Worksheet;
+  documentName: string | null;
+};

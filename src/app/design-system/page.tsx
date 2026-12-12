@@ -3,6 +3,8 @@ import { ArrowLeft, Volume2 } from "lucide-react";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { Carousel } from "@/components/ui/carousel";
 import { MusicToggle } from "@/components/ui/music-toggle";
+import { FilePicker } from "@/components/ui/file-picker";
+import { FullscreenPanel } from "@/components/ui/fullscreen-panel";
 import { Button, ButtonLink, Panel, Progress, TextField } from "@/components/ui/sunny";
 import { YleLevelBadge } from "@/components/ui/badges";
 import { APP_NAME } from "@/lib/brand";
@@ -65,9 +67,15 @@ export default function DesignSystemPage() {
             <TextField id="preview-class" label="Tên lớp" defaultValue="Starters 01" hint="Tên sẽ xuất hiện trên link gửi phụ huynh." />
             <TextField id="preview-pin" label="Mã PIN" inputMode="numeric" defaultValue="12" error="Nhập đủ 4 chữ số." />
             <Progress label="Câu" value={3} max={5} />
+            <FilePicker accept=".docx,.pdf" hint="Word hoặc PDF · Chỉ chọn thử, không tải lên" />
           </Panel>
         </section>
       </div>
+      <FullscreenPanel title={<h2 className="heading-display text-2xl font-bold">Xem tài liệu</h2>}>
+        <div className="grid flex-1 place-items-center bg-canvas-muted p-8 text-ink-soft">
+          Mở toàn màn hình để xem rộng hơn. Nhấn Esc để trở lại.
+        </div>
+      </FullscreenPanel>
       <Carousel
         id="preview-carousel"
         title="Băng chuyền khóa học"

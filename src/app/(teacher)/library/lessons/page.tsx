@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Plus, Search } from "lucide-react";
 import { LessonFiltersForm } from "@/components/teacher/lesson-filters-form";
+import { LessonUpload } from "@/components/teacher/lesson-upload";
 import { listLessonPlans } from "@/lib/db/lesson-plan-repository";
 import { YLE_LEVEL_META } from "@/lib/shields";
 import { formatDateVi } from "@/lib/utils";
@@ -28,7 +29,7 @@ export default async function LessonsPage({
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="space-y-4">
       <header>
         <Link href="/library" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-hover hover:underline">
           <ArrowLeft className="size-4" aria-hidden="true" /> Kho Học liệu
@@ -38,12 +39,15 @@ export default async function LessonsPage({
             <h1 className="text-2xl font-bold heading-display text-ink">Giáo án</h1>
             <p className="mt-1 text-sm text-ink-soft">Soạn và tìm lại bài Cambridge YLE hoặc Global Success.</p>
           </div>
-          <Link
-            href={{ pathname: "/library/lessons/new", query: newLessonQuery }}
-            className="ss-button ss-button-primary"
-          >
-            <Plus className="size-4" aria-hidden="true" /> Tạo giáo án
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <LessonUpload key={JSON.stringify(filters)} classes={classes} filters={filters} />
+            <Link
+              href={{ pathname: "/library/lessons/new", query: newLessonQuery }}
+              className="ss-button ss-button-primary"
+            >
+              <Plus className="size-4" aria-hidden="true" /> Tạo giáo án
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -55,7 +59,7 @@ export default async function LessonsPage({
       )}
 
       {lessons.length > 0 ? (
-        <ul className="grid gap-3 md:grid-cols-2" aria-label="Giáo án đã lưu">
+        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" aria-label="Giáo án đã lưu">
           {lessons.map((lesson) => (
             <li key={lesson.id} className="min-w-0">
               <Link
@@ -67,8 +71,13 @@ export default async function LessonsPage({
                     ? `Cambridge · ${YLE_LEVEL_META[lesson.yleLevel].short}`
                     : `Global Success · Khối ${lesson.grade}`}
                 </span>
+                {lesson.documentName && (
+                  <span className="ml-2 inline-flex rounded-full bg-audio-soft px-2.5 py-1 text-xs font-bold text-audio-ink">
+                    {lesson.documentName.split(".").pop()?.toUpperCase()}
+                  </span>
+                )}
                 <h2 className="mt-2 break-words text-base font-bold text-ink">{lesson.title}</h2>
-                <p className="mt-0.5 break-words text-sm text-ink-soft">{lesson.topic}</p>
+                {lesson.topic !== lesson.title && <p className="mt-0.5 break-words text-sm text-ink-soft">{lesson.topic}</p>}
                 <p className="mt-3 break-words text-xs text-ink-muted">
                   {[lesson.className, lesson.plannedDate ? formatDateVi(lesson.plannedDate) : null].filter(Boolean).join(" · ") || "Bài mẫu"}
                 </p>
@@ -81,7 +90,7 @@ export default async function LessonsPage({
           {hasFilters ? <Search className="mx-auto size-6 text-ink-muted" aria-hidden="true" /> : <BookOpen className="mx-auto size-6 text-ink-muted" aria-hidden="true" />}
           <h2 className="mt-3 text-base font-bold text-ink">{hasFilters ? "Không tìm thấy giáo án phù hợp" : "Chưa có giáo án"}</h2>
           <p className="mt-1 text-sm text-ink-soft">
-            {hasFilters ? "Thử đổi từ khóa hoặc bỏ bớt bộ lọc." : "Tạo bài mới và nhập hoặc dán dàn ý để bắt đầu."}
+            {hasFilters ? "Thử đổi từ khóa hoặc bỏ bớt bộ lọc." : "Tải tài liệu đã soạn lên hoặc tạo giáo án mới để bắt đầu."}
           </p>
         </div>
       )}

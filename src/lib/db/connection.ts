@@ -109,6 +109,13 @@ CREATE TABLE IF NOT EXISTS lesson_plans (
 
 CREATE INDEX IF NOT EXISTS idx_lesson_plans_class_date ON lesson_plans (class_id, planned_date);
 
+CREATE TABLE IF NOT EXISTS lesson_documents (
+  lesson_id TEXT PRIMARY KEY REFERENCES lesson_plans(id) ON DELETE CASCADE,
+  filename TEXT NOT NULL,
+  original BLOB NOT NULL,
+  edited BLOB
+);
+
 CREATE TABLE IF NOT EXISTS lesson_ai_usage (
   teacher_id TEXT NOT NULL,
   usage_date TEXT NOT NULL,
@@ -218,6 +225,7 @@ CREATE INDEX IF NOT EXISTS idx_parent_views_student ON parent_views(student_id, 
 declare global {
   var __yleDbInstance: DatabaseSync | undefined;
   var __yleDbPath: string | undefined;
+  var __yleDbSchema: string | undefined;
 }
 
 export function resolveDbPath(): string {
@@ -230,6 +238,11 @@ export function resolveDbPath(): string {
 export function getDb(): DatabaseSync {
   const targetPath = resolveDbPath();
   if (globalThis.__yleDbInstance && globalThis.__yleDbPath === targetPath) {
+    // During development a connection can survive a schema hot reload.
+    if (globalThis.__yleDbSchema !== SCHEMA_SQL) {
+      globalThis.__yleDbInstance.exec(SCHEMA_SQL);
+      globalThis.__yleDbSchema = SCHEMA_SQL;
+    }
     return globalThis.__yleDbInstance;
   }
 
@@ -259,6 +272,7 @@ export function getDb(): DatabaseSync {
 
   globalThis.__yleDbInstance = db;
   globalThis.__yleDbPath = targetPath;
+  globalThis.__yleDbSchema = SCHEMA_SQL;
   return db;
 }
 
@@ -272,6 +286,7 @@ export function resetDbForTests(): void {
   }
   globalThis.__yleDbInstance = undefined;
   globalThis.__yleDbPath = undefined;
+  globalThis.__yleDbSchema = undefined;
 }
 
 /**

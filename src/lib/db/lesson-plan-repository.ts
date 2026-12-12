@@ -7,6 +7,7 @@ type LessonSummary = Pick<LessonPlan, "id" | "title" | "topic" | "program" | "cl
   yleLevel: Extract<LessonInput, { program: "cambridge_yle" }>["yleLevel"] | null;
   grade: number | null;
   className: string | null;
+  documentName: string | null;
 };
 type LessonRow = Omit<LessonSummary, "className"> & Pick<LessonPlan, "objectives" | "outline" | "activities" | "notes" | "durationMinutes" | "revision" | "createdAt"> & {
   unitId: string | null;
@@ -34,8 +35,9 @@ export function listLessonPlans(filters: LessonFilters = {}): LessonSummary[] {
   }
   const rows = getDb().prepare(`
     SELECT l.id, l.title, l.topic, l.program, l.yle_level AS yleLevel, l.grade, l.class_id AS classId,
-           c.name AS className, l.planned_date AS plannedDate, l.updated_at AS updatedAt
+           c.name AS className, l.planned_date AS plannedDate, l.updated_at AS updatedAt, d.filename AS documentName
     FROM lesson_plans l LEFT JOIN classes c ON c.id = l.class_id
+    LEFT JOIN lesson_documents d ON d.lesson_id = l.id
     ${conditions.length ? `WHERE ${conditions.join(" AND ")}` : ""}
     ORDER BY l.updated_at DESC, l.rowid DESC
   `).all(...values) as unknown as LessonSummary[];
@@ -52,8 +54,8 @@ export function getLessonPlan(id: string): LessonPlan | null {
     SELECT id, title, program, yle_level AS yleLevel, grade, unit_id AS unitId, unit_label AS unitLabel,
            topic, objectives, outline, activities, notes, duration_minutes AS durationMinutes,
            class_id AS classId, planned_date AS plannedDate, revision, created_at AS createdAt, updated_at AS updatedAt,
-           worksheet_json AS worksheetJson
-    FROM lesson_plans WHERE id = ?
+           worksheet_json AS worksheetJson, d.filename AS documentName
+    FROM lesson_plans l LEFT JOIN lesson_documents d ON d.lesson_id = l.id WHERE l.id = ?
   `).get(id) as LessonRow | undefined;
   if (!row) return null;
   const { program, yleLevel, grade, unitId, unitLabel, worksheetJson, ...fields } = row;
@@ -110,7 +112,55 @@ export function updateLessonPlan(id: string, input: LessonInput, revision: numbe
   return requireLessonPlan(id);
 }
 
+function transaction<T>(write: () => T): T {
+  const db = getDb();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const result = write();
+    db.exec("COMMIT");
+    return result;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+export function createDocumentLesson(input: LessonInput, filename: string, bytes: Uint8Array) {
+  return transaction(() => {
+    const { id } = createLessonPlan(input);
+    getDb().prepare("INSERT INTO lesson_documents (lesson_id, filename, original) VALUES (?, ?, ?)").run(id, filename, bytes);
+    return requireLessonPlan(id);
+  });
+}
+
+export function getLessonDocument(id: string, original: boolean) {
+  return getDb().prepare(`
+    SELECT filename, CASE WHEN ? THEN original ELSE COALESCE(edited, original) END AS bytes
+    FROM lesson_documents WHERE lesson_id = ?
+  `).get(Number(original), id) as { filename: string; bytes: Uint8Array } | undefined;
+}
+
+export function saveWordDocument(id: string, revision: number, bytes: Uint8Array) {
+  return transaction(() => {
+    const lesson = requireLessonPlan(id);
+    if (!lesson.documentName?.toLowerCase().endsWith(".docx")) {
+      throw new LessonPlanError("Giáo án này không có tệp Word.", 400);
+    }
+    if (lesson.revision !== revision) {
+      throw new LessonPlanError("Giáo án đã thay đổi ở nơi khác. Hãy tải bản đang sửa về máy trước khi mở lại.", 409);
+    }
+    getDb().prepare("UPDATE lesson_documents SET edited = ? WHERE lesson_id = ?").run(bytes, id);
+    getDb().prepare("UPDATE lesson_plans SET revision = revision + 1, updated_at = ? WHERE id = ?")
+      .run(new Date().toISOString(), id);
+    return requireLessonPlan(id);
+  });
+}
+
 export function duplicateLessonPlan(id: string): LessonPlan {
+  return transaction(() => copyLesson(id));
+}
+
+function copyLesson(id: string): LessonPlan {
   const copyId = randomUUID();
   const now = new Date().toISOString();
   const result = getDb().prepare(`
@@ -121,5 +171,9 @@ export function duplicateLessonPlan(id: string): LessonPlan {
     FROM lesson_plans WHERE id = ?
   `).run(copyId, now, now, id);
   if (!result.changes) throw new LessonPlanError("Không tìm thấy giáo án.", 404);
+  getDb().prepare(`
+    INSERT INTO lesson_documents (lesson_id, filename, original, edited)
+    SELECT ?, filename, original, edited FROM lesson_documents WHERE lesson_id = ?
+  `).run(copyId, id);
   return requireLessonPlan(copyId);
 }

@@ -1,0 +1,13 @@
+/* The editor centers scaled pages inside a fixed width even on small screens. */
+.viewport[data-fit="true"] :global(.docx-editor__scroll-container) > div {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+.viewport :global(.paged-editor__pages) {
+  padding-block: 8px !important;
+}
+
+.viewport :global(.paged-editor) > div:has(> :global(.paged-editor__pages)) {
+  padding-block: 0 !important;
+}

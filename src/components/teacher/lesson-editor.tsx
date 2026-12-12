@@ -9,6 +9,7 @@ import { YLE_LEVEL_META, type YleLevel } from "@/lib/shields";
 import { formatDateVi } from "@/lib/utils";
 import { emptyWorksheet, worksheetSchema, type Worksheet } from "@/lib/worksheet";
 import { WorksheetEditor } from "./worksheet-editor";
+import { LessonDocument } from "./lesson-document";
 
 const field = "w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink";
 const label = "block space-y-1 text-sm font-medium text-ink-strong";
@@ -78,6 +79,7 @@ export function LessonEditor({
   const [saved, setSaved] = useState(lesson);
   const [draft, setDraft] = useState(() => makeDraft(lesson, prefill));
   const [editing, setEditing] = useState(!lesson);
+  const [editingWord, setEditingWord] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
 
@@ -176,7 +178,7 @@ export function LessonEditor({
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className={saved?.documentName && !editing ? "space-y-3" : "space-y-5"}>
       <header>
         <Link href="/library/lessons" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-hover hover:underline">
           <ArrowLeft className="size-4" aria-hidden="true" /> Giáo án
@@ -185,13 +187,13 @@ export function LessonEditor({
           <h1 className="min-w-0 break-words text-2xl font-bold heading-display text-ink">
             {saved ? editing ? "Sửa giáo án" : saved.title : "Tạo giáo án"}
           </h1>
-          {saved && !editing && (
+          {saved && !editing && !editingWord && (
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={duplicate} disabled={busy} className={secondaryButton}>
                 <Copy className="size-4" aria-hidden="true" /> {busy ? "Đang nhân bản…" : "Nhân bản"}
               </button>
               <button type="button" onClick={startEditing} disabled={busy} className={primaryButton}>
-                <Pencil className="size-4" aria-hidden="true" /> Sửa giáo án
+                <Pencil className="size-4" aria-hidden="true" /> {saved.documentName ? "Sửa thông tin" : "Sửa giáo án"}
               </button>
             </div>
           )}
@@ -306,6 +308,10 @@ export function LessonEditor({
       ) : saved && (
         <>
           {feedback}
+          {saved.documentName && (
+            <LessonDocument key={saved.id} lesson={saved} filename={saved.documentName}
+              editing={editingWord} setEditing={setEditingWord} onSaved={setSaved} />
+          )}
           <LessonDetail lesson={saved} classes={classes} units={units} />
         </>
       )}
@@ -319,6 +325,7 @@ function LessonDetail({ lesson, classes, units }: { lesson: LessonPlan; classes:
     ? `Cambridge YLE · ${YLE_LEVEL_META[lesson.yleLevel].label}`
     : `Global Success · Khối ${lesson.grade}`;
   const unitName = lesson.program === "cambridge_yle" ? units.find(({ id }) => id === lesson.unitId)?.title : lesson.unitLabel;
+  const filledSections = sections.filter(({ name }) => lesson[name].trim());
   const details = [
     { title: "Chương trình", value: program },
     { title: "Chủ đề", value: lesson.topic },
@@ -338,14 +345,16 @@ function LessonDetail({ lesson, classes, units }: { lesson: LessonPlan; classes:
           </div>
         ))}
       </dl>
-      <div className="space-y-5 rounded-xl border border-line bg-surface p-4 shadow-paper sm:p-5">
-        {sections.some(({ name }) => lesson[name].trim()) ? sections.filter(({ name }) => lesson[name].trim()).map((section) => (
-          <section key={section.name}>
-            <h2 className="font-bold text-ink">{section.label}</h2>
-            <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-strong">{lesson[section.name]}</p>
-          </section>
-        )) : <p className="text-sm text-ink-soft">Chưa có nội dung. Mở phần sửa để thêm dàn ý và hoạt động.</p>}
-      </div>
+      {(!lesson.documentName || filledSections.length > 0) && (
+        <div className="space-y-5 rounded-xl border border-line bg-surface p-4 shadow-paper sm:p-5">
+          {filledSections.length ? filledSections.map((section) => (
+            <section key={section.name}>
+              <h2 className="font-bold text-ink">{section.label}</h2>
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-ink-strong">{lesson[section.name]}</p>
+            </section>
+          )) : <p className="text-sm text-ink-soft">Chưa có nội dung. Mở phần sửa để thêm dàn ý và hoạt động.</p>}
+        </div>
+      )}
       <section aria-labelledby="lesson-worksheet-title" className="space-y-3 rounded-xl border border-line bg-surface p-4 shadow-paper sm:p-5">
         <div>
           <h2 id="lesson-worksheet-title" className="font-bold text-ink">Phiếu bài tập</h2>

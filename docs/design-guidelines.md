@@ -13,10 +13,13 @@ Cách dùng xanh lá làm màu nhận diện và nút bấm nổi tham khảo [t
 
 ## Dùng trong tính năng mới
 
+Các trang quản lý dùng chiều rộng có sẵn trong `TeacherShell` với lề 16 px trên máy tính và 12 px trên điện thoại. Tránh thêm giới hạn chiều rộng cho cả trang. Hộp thoại và bản xem trước phiếu in có thể giữ kích thước riêng.
+
 | Nhu cầu | Thành phần hoặc token |
 | --- | --- |
 | Bấm để thực hiện hoặc mở trang | `Button` và `ButtonLink` trong `src/components/ui/sunny.tsx`. `tone` chọn primary, secondary, audio hoặc reward. Dùng `play` cho nút lớn của trẻ. |
 | Khối nội dung | `Panel` cho khối nhóm. Dùng `ss-tile` cho thẻ nhiệm vụ hay đáp án. Thẻ có thể bấm dùng nút hoặc liên kết native. |
+| Xem toàn màn hình | `FullscreenPanel` giữ thanh tiêu đề, nút thoát và nội dung khi chuyển chế độ. Dùng `group-data-[expanded=true]/viewer:flex-1` cho vùng xem co giãn. |
 | Form | `TextField` khi nhập một dòng. Dùng `ss-field` với select hoặc textarea có nhãn. Hiện lỗi ngay cạnh trường và cho phép thử lại. |
 | Tiến độ | `Progress` có nhãn và giá trị đọc được. |
 | Cấp độ YLE và trạng thái | Tái sử dụng các badge trong `src/components/ui/badges.tsx`. |

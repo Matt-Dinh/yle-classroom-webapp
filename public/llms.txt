@@ -1,9 +1,9 @@
-# YLE Classroom — Cambridge YLE Teaching & Management Web App
+# Anh Ngữ Miss Trang — Cambridge YLE Teaching & Management Web App
 
 > A closed-loop classroom operating system for Vietnamese primary English teachers delivering Cambridge YLE (Pre A1 Starters, A1 Movers, A2 Flyers) classes, connecting Teachers, Teaching Assistants, Students (ages 6–11), and Parents (via zero-login Zalo links).
 
 ## Public Entry Points
-- [Trang chủ YLE Classroom](/): Overview of the 4 strategic pillars and active YLE class portals.
+- [Trang chủ Anh Ngữ Miss Trang](/): Overview of the 4 strategic pillars and active YLE class portals.
 - [Đăng nhập Giáo viên & Trợ giảng](/login): Role-based staff sign-in (Teacher full access; TA classroom-only access).
 
 ## Architecture Summary

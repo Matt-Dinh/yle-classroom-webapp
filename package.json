@@ -1,6 +1,6 @@
 {
   "name": "yle-classroom-webapp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Web App Trợ lý số Khép kín cho Lớp học Tiếng Anh Cambridge YLE (Pre A1 Starters · A1 Movers · A2 Flyers)",
   "scripts": {

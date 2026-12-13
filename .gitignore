@@ -6,6 +6,7 @@ node_modules/
 # Next.js & Build
 .next/
 .next-dev/
+.next-dev-*/
 out/
 build/
 dist/
@@ -29,3 +30,10 @@ Thumbs.db
 npm-debug.log*
 .vercel
 *.tsbuildinfo
+
+# Local AI / editor tooling
+.claude/
+.mcp.json
+.repomixignore
+release-manifest.json
+plans/templates/

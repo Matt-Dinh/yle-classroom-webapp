@@ -16,7 +16,7 @@ export async function requireStaffApi(
   if (!allowedRoles.includes(session.role)) {
     return {
       error: NextResponse.json(
-        { error: "Tài khoản Trợ giảng không có quyền truy cập học phí, doanh thu hoặc cài đặt hệ thống." },
+      { error: "Tài khoản của bạn không có quyền thực hiện thao tác này." },
         { status: 403 }
       ),
     };

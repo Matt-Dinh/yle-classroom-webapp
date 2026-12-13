@@ -36,6 +36,7 @@ export interface ClassRecord {
   completedUnits: number;
   status: "active" | "paused" | "archived";
   studentCount?: number;
+  nextSession?: { date: string; startMinute: number | null; endMinute: number | null } | null;
 }
 
 export interface StudentRecord {
@@ -91,6 +92,9 @@ export interface SessionRecord {
   unitId: string | null;
   unitTitle?: string;
   sessionDate: string;
+  startMinute?: number | null;
+  endMinute?: number | null;
+  version?: number;
   sessionType: "regular" | "makeup" | "holiday";
   homeworkAssigned: boolean;
   notes: string;

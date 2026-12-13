@@ -1,6 +1,7 @@
 # 1. Function List Chi tiết — Web App Trợ lý số Lớp Tiếng Anh Cambridge YLE
 
-Tài liệu này tổng hợp đầy đủ danh sách tính năng từ kế hoạch 4 Bảng ([KeHoach_WebApp_TiengAnh_YLE_4Bang_TuDuyHeThong.xlsx](file:///c:/Users/LENOVO/Desktop/English%20Web%20App/KeHoach_WebApp_TiengAnh_YLE_4Bang_TuDuyHeThong.xlsx)), tuân thủ 3 nguyên tắc thiết kế hệ thống cốt lõi:
+Tài liệu tổng hợp trạng thái triển khai và mục tiêu nghiệp vụ của Anh Ngữ Miss Trang. Kế hoạch 4 Bảng đặt ra ba nguyên tắc thiết kế hệ thống. [Bảng kế hoạch gốc](../KeHoach_WebApp_TiengAnh_YLE_4Bang_TuDuyHeThong.xlsx)
+
 - **Single Source of Truth (Không nhập liệu 2 lần):** Một thao tác điểm danh/nhận xét tự động liên thông Học phí ↔ Bài tập về nhà ↔ Phiếu Phụ huynh ↔ Dashboard.
 - **Tốc độ tối đa cho Giáo viên:** Thao tác trên Mobile/iPad ≤ 30 giây điểm danh, ≤ 2 phút chốt nhận xét & giao bài cả lớp (tối đa 3 chạm/bé).
 - **Zero-Friction cho Trẻ em & Phụ huynh:** Trẻ 6–11 tuổi đăng nhập bằng Avatar + PIN 4 số; Phụ huynh xem báo cáo qua 1 link trên Zalo (≤ 3 giây, không cài app, không cần đăng ký).
@@ -19,8 +20,8 @@ Tài liệu này tổng hợp đầy đủ danh sách tính năng từ kế ho�
 | F0.2 | Phân quyền 4 vai trò (RBAC) | Làm một phần | Có quyền GV/TA, phiên PIN cho HS và link token cho PH. TA bị chặn học phí, cài đặt và xuất Excel, đồng thời vẫn được vào Kho học liệu và chấm thi, rộng hơn phạm vi TA trong đặc tả. |
 | F0.3 | Cấu hình quy chuẩn lớp học | Làm một phần | `/settings` chỉnh được tag nhận xét và thông tin ngân hàng. API có trường mặc định học phí và số buổi nhưng màn hình tạo lớp chưa lấy các giá trị đó. Chưa có cấu hình quy tắc bảo lưu/học bù. |
 | F1.1 | Quản lý lớp học (CRUD) | Làm một phần | `/classes` có xem, tạo, lưu trữ lớp, hiển thị sĩ số và tiến độ Unit. Chưa có sửa lớp hay thiết lập lộ trình Unit riêng cho từng lớp trên giao diện. |
-| F1.2 | Lịch dạy hôm nay | Làm một phần | `/today` có danh sách buổi, điểm danh, chọn Unit, mở trình chiếu và gợi ý từ hay sai theo lớp. Chưa lọc đúng lịch tuần hoặc nêu tên 2–3 bé cần lưu ý từ buổi trước. |
-| F1.3 | Quản lý buổi học | Làm một phần | Khi mở `/today`, hệ thống tạo buổi thường cho các lớp hoạt động. Chưa sinh theo lịch cố định trong tuần hoặc có thao tác tạo ca bù, đổi giờ, đánh dấu nghỉ lễ. |
+| F1.2 | Lịch dạy hôm nay | Làm một phần | `/today` đọc các ca đã xếp cho hôm nay, cho điểm danh, chọn Unit, mở trình chiếu và gợi ý từ hay sai theo lớp. Chưa nêu tên 2–3 bé cần lưu ý từ buổi trước. |
+| F1.3 | Quản lý buổi học | Làm một phần | `/schedule` xem lịch tuần, tạo ca lẻ hoặc lặp theo khoảng ngày, thêm ca bù, đổi giờ và hủy ca chưa ghi nhận. Chặn ca trùng giờ giữa các lớp. Chưa có thao tác đánh dấu nghỉ lễ hàng loạt. |
 | F1.4 | Hồ sơ học sinh (CRUD) | Làm một phần | Có tạo, xem và lưu trữ hồ sơ. Chưa có chỉnh sửa thông tin chung, chuyển lớp, đổi PIN hoặc chuyển trạng thái bảo lưu từ hồ sơ. |
 | F1.5 | Nhập nhanh và import danh sách | Làm một phần | `/classes` có form thêm học sinh và dán CSV hàng loạt. Chưa nhập trực tiếp từ tệp Excel hoặc CSV. |
 | F1.6 | Quy trình nhận học sinh mới | Làm một phần | Form tạo học sinh có ghi chú test đầu vào và chọn cấp độ thủ công. Hệ thống cấp PIN và tạo link PH để sao chép. Chưa có bài test đầu vào hoặc luồng ghi điểm và xếp trình độ theo kết quả. |
@@ -39,9 +40,9 @@ Tài liệu này tổng hợp đầy đủ danh sách tính năng từ kế ho�
 | F2.4 | Chế độ trình chiếu lớp học | Làm một phần | Có màn hình thẻ lớn, lật thẻ, chế độ nghe chậm và lọc từ hay sai. Danh sách từ sai lấy toàn hệ thống, chưa lấy riêng buổi trước của lớp đang dạy. Chưa có nút toàn màn hình. |
 | F2.5 | Bộ công cụ tương tác lớp học | Làm một phần | Có bảng sao, vòng quay và hẹn giờ 1/3/5 phút. Sao trên màn hình trình chiếu chỉ lưu tạm và vòng quay lấy học sinh cùng cấp độ, chưa lọc theo danh sách có mặt. |
 | F2.6 | PDF offline và cache audio theo Unit | Làm một phần | Kho học liệu có in hoặc lưu PDF qua hộp thoại trình duyệt. PWA cache tài nguyên tĩnh, chưa tải sẵn ảnh và MP3 theo Unit để dạy offline. |
-| F2.7 | Ngân hàng bài tập ngắn theo Unit | Chưa làm | Mini-game dùng từ vựng Unit để sinh bài. Chưa có luồng để GV soạn, lưu và quản lý bộ câu hỏi riêng theo Unit. |
+| F2.7 | Ngân hàng bài tập ngắn theo Unit | Chưa làm | Mini-game dùng từ vựng Unit để sinh bài. Phiếu in lưu cùng giáo án. Giáo viên chưa có kho câu hỏi riêng để quản lý và dùng lại theo Unit. |
 | F2.8 | Thi thử Cambridge YLE (15 Khiên) | Làm một phần | `/exams` cho GV nhập điểm Listening và Reading & Writing, chấm Speaking, quy đổi khiên và in phiếu. Chưa có luồng HS làm đề, tự chấm câu đóng hoặc GV rà câu mở. |
-| F3.1 | Đăng nhập bằng Avatar và PIN 4 số | Đã làm | `/play/[classSlug]` có danh sách Avatar và tên, bàn phím số và giới hạn lần thử PIN. |
+| F3.1 | Đăng nhập bằng Avatar và PIN 4 số | Đã làm | Học sinh có thể chọn lớp đang mở trên trang chủ. `/play/[classSlug]` có danh sách Avatar và tên, bàn phím số và giới hạn lần thử PIN. |
 | F3.2 | Bản đồ nhiệm vụ 5–10 phút | Làm một phần | Cổng HS hiển thị Unit đang luyện và các thẻ trò chơi lớn. Có giọng hướng dẫn nhập PIN và đọc từ mẫu, chưa có giọng đọc hướng dẫn nhiệm vụ tự động. |
 | F3.3 | Bộ mini-game YLE tự chấm | Làm một phần | Có đủ bốn chế độ: Flashcard, Nghe–Chọn, Xếp chữ và Đọc–Chọn Đúng/Sai. Phần Đọc chưa có câu điền từ. |
 | F3.4 | Tích sao và huy hiệu | Làm một phần | Có phản hồi khi chơi, thưởng sao và dùng chung tổng sao từ lớp và bài luyện. Chưa có bộ sưu tập huy hiệu hoặc mở khóa Avatar. |
@@ -53,7 +54,7 @@ Tài liệu này tổng hợp đầy đủ danh sách tính năng từ kế ho�
 | F4.1 | Dashboard quản trị 8 chỉ số | Làm một phần | Có 8 KPI cho GV. Một số cách tính còn lệch đặc tả, gồm chuyên cần và bài luyện tính trên toàn bộ lịch sử, tiến độ dùng ngưỡng % Unit và backup xét trong 7 ngày. |
 | F4.2 | Danh sách việc cần chú ý hôm nay | Làm một phần | Có cảnh báo nghỉ 2 buổi, copy tin hỏi thăm, nợ học phí, tồn bù và danh sách từ sai tổng hợp. Chưa có cảnh báo bé chưa làm bài trong 2 tuần hoặc lọc từ sai theo từng lớp. |
 | F4.3 | Xuất dữ liệu Excel 1 chạm | Đã làm | `/settings` tải tệp `.xlsx` có 4 sheet: học sinh, điểm danh, học phí/công nợ và kết quả YLE. |
-| F4.4 | Backup hằng ngày và email Chủ nhật | Làm một phần | Có sao lưu SQLite thủ công và workflow backup PostgreSQL hằng ngày khi cấu hình. Chưa có gửi Excel định kỳ qua email hoặc Google Drive. Chưa xác minh workflow đã chạy trên môi trường triển khai. |
+| F4.4 | Backup hằng ngày và email Chủ nhật | Làm một phần | Có nút sao lưu SQLite cục bộ và lệnh sao lưu mã hóa để lập lịch ngoài ứng dụng. Workflow GitHub sao lưu PostgreSQL khi được cấu hình. Chưa xác minh lịch sao lưu trên môi trường triển khai và chưa có gửi Excel định kỳ qua email hoặc Google Drive. [Quy trình SQLite](deployment.md#sao-lưu-sqlite-ngoài-máy-chạy-ứng-dụng) |
 | F4.5 | Dọn audio Speaking quá 60 ngày | Làm một phần | API xóa dữ liệu audio quá 60 ngày, giữ điểm và nhận xét. Có nút chạy tay và bước gọi tự động trong workflow khi cấu hình. Chưa xác minh lịch tự động trên môi trường triển khai. |
 | F4.6 | Hướng dẫn 1 trang trong app | Làm một phần | Có hướng dẫn dạng văn bản ở `/settings`. Chưa có ảnh minh họa và 3 video, còn TA chưa truy cập được trang này. |
 
@@ -173,7 +174,12 @@ flowchart LR
 
 ---
 
-## Tóm tắt Phân bổ Phạm vi theo 4 Giai đoạn (16 Tuần)
+## Lộ trình
+
+- Kế hoạch F1.1 đang chờ duyệt. Phạm vi dự kiến gồm sửa lớp và sắp xếp lộ trình từ các Unit có sẵn theo cấp YLE của lớp. [Kế hoạch quản lý lớp](../plans/261212-f11-class-management/plan.md)
+- Kho giáo án đã có luồng tạo, tìm, nhân bản và in phiếu. Đợt thử tiếp theo cần dùng dàn ý của cả hai chương trình, in trên máy giáo viên đang dùng và kiểm tra khôi phục từ nơi sao lưu ngoài máy. [Kế hoạch và tiêu chí nghiệm thu](../plans/261212-1351-soan-giao-an/plan.md)
+
+### Phân bổ phạm vi trong kế hoạch 16 tuần
 
 | Giai đoạn | Thời gian | Trọng tâm tính năng | Cột mốc Nghiệm thu |
 | :--- | :---: | :--- | :--- |

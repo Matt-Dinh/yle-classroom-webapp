@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import { seedInitialData } from "./seed";
 import { writeSqliteSnapshot } from "./sqlite-snapshot";
+import { migrateScheduleSchema } from "./schedule-migration";
 
 const SCHEMA_SQL = `
 PRAGMA foreign_keys = ON;
@@ -212,7 +213,6 @@ CREATE TABLE IF NOT EXISTS parent_views (
 );
 
 -- Secondary indexes for fast queries & dashboard aggregation
-CREATE UNIQUE INDEX IF NOT EXISTS idx_sessions_unique_slot ON sessions(class_id, session_date, session_type);
 CREATE INDEX IF NOT EXISTS idx_students_class_status ON students(class_id, status);
 CREATE INDEX IF NOT EXISTS idx_sessions_date_class ON sessions(session_date, class_id);
 CREATE INDEX IF NOT EXISTS idx_attendance_student ON attendance_records(student_id);
@@ -241,6 +241,7 @@ export function getDb(): DatabaseSync {
     // During development a connection can survive a schema hot reload.
     if (globalThis.__yleDbSchema !== SCHEMA_SQL) {
       globalThis.__yleDbInstance.exec(SCHEMA_SQL);
+      migrateScheduleSchema(globalThis.__yleDbInstance);
       globalThis.__yleDbSchema = SCHEMA_SQL;
     }
     return globalThis.__yleDbInstance;
@@ -268,6 +269,14 @@ export function getDb(): DatabaseSync {
   const staffCount = db.prepare("SELECT COUNT(*) as c FROM staff_profiles").get() as { c: number };
   if (staffCount.c === 0) {
     seedInitialData(db);
+  }
+
+  migrateScheduleSchema(db);
+  if (staffCount.c === 0) {
+    const setTime = db.prepare("UPDATE sessions SET start_minute = ?, end_minute = ? WHERE id = ?");
+    setTime.run(900, 990, "ses-st-today");
+    setTime.run(990, 1080, "ses-mv-today");
+    setTime.run(1080, 1170, "ses-fl-today");
   }
 
   globalThis.__yleDbInstance = db;

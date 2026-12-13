@@ -4,6 +4,7 @@ import { requireStaffApi } from "@/lib/api-guard";
 import {
   archiveStudent,
   createStudent,
+  listClasses,
   listStudents,
   rotateParentToken,
   updateStudentMakeupCredits,
@@ -58,6 +59,7 @@ export async function POST(req: Request) {
   if (typeof body.csvText === "string") {
     const rows = parseCsvRows(body.csvText);
     const defaultClassId = typeof body.classId === "string" && body.classId ? body.classId : null;
+    if (defaultClassId && !listClasses().some(c => c.id === defaultClassId && c.status === "active")) return NextResponse.json({ error: "Chỉ có thể xếp học sinh vào lớp đang hoạt động." }, { status: 400 });
     const defaultLevel: YleLevel =
       body.yleLevel === "movers" || body.yleLevel === "flyers" ? body.yleLevel : "starters";
     const imported: { fullName: string; plainPin: string; parentToken: string }[] = [];
@@ -89,6 +91,7 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" }, { status: 400 });
   }
+  if (parsed.data.classId && !listClasses().some(c => c.id === parsed.data.classId && c.status === "active")) return NextResponse.json({ error: "Chỉ có thể xếp học sinh vào lớp đang hoạt động." }, { status: 400 });
   const result = createStudent(parsed.data);
   return NextResponse.json(result, { status: 201 });
 }

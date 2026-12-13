@@ -89,6 +89,15 @@ export function listClasses(options?: { redactFinancials?: boolean }): ClassReco
     )
     .all() as Record<string, unknown>[];
 
+  const vietnamNow = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  const today = vietnamNow.toISOString().slice(0, 10);
+  const minuteNow = vietnamNow.getUTCHours() * 60 + vietnamNow.getUTCMinutes();
+  const upcoming = db.prepare(`SELECT class_id, session_date, start_minute, end_minute FROM (
+    SELECT s.*, ROW_NUMBER() OVER (PARTITION BY class_id ORDER BY session_date, start_minute IS NULL, start_minute, id) AS pos
+    FROM sessions s WHERE (session_date > ? OR (session_date = ? AND (end_minute IS NULL OR end_minute > ?))) AND cancelled_at IS NULL AND session_type != 'holiday'
+  ) WHERE pos = 1`).all(today, today, minuteNow) as { class_id: string; session_date: string; start_minute: number | null; end_minute: number | null }[];
+  const byClass = new Map(upcoming.map(s => [s.class_id, s]));
+
   return rows.map((r) => ({
     id: String(r.id),
     name: String(r.name),
@@ -102,6 +111,7 @@ export function listClasses(options?: { redactFinancials?: boolean }): ClassReco
     completedUnits: Number(r.completed_units),
     status: r.status as ClassRecord["status"],
     studentCount: Number(r.student_count ?? 0),
+    nextSession: byClass.has(String(r.id)) ? { date: byClass.get(String(r.id))!.session_date, startMinute: byClass.get(String(r.id))!.start_minute, endMinute: byClass.get(String(r.id))!.end_minute } : null,
   }));
 }
 
@@ -161,9 +171,38 @@ export function createClass(input: {
   return getClassBySlug(slug)!;
 }
 
-export function archiveClass(classId: string): void {
+export function previewClassArchive(classId: string): { count: number; blocked: boolean } {
+  const rows = getDb().prepare(`SELECT s.session_date, s.homework_assigned,
+    EXISTS(SELECT 1 FROM attendance_records a WHERE a.session_id=s.id) AS attended
+    FROM sessions s WHERE s.class_id=? AND s.session_date>=? AND s.cancelled_at IS NULL AND s.session_type!='holiday'`).all(classId, getTodayIso()) as
+    { session_date: string; homework_assigned: number; attended: number }[];
+  return { count: rows.filter(s => !s.homework_assigned && !s.attended).length,
+    blocked: rows.some(s => s.session_date > getTodayIso() && (!!s.homework_assigned || !!s.attended)) };
+}
+
+export function archiveClass(classId: string, expectedCount: number): void {
   const db = getDb();
-  db.prepare("UPDATE classes SET status = 'archived' WHERE id = ?").run(classId);
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const today = getTodayIso();
+    const future = db.prepare(`SELECT s.id, s.session_date, s.homework_assigned, s.series_id,
+      EXISTS(SELECT 1 FROM attendance_records a WHERE a.session_id = s.id) AS attended
+      FROM sessions s WHERE s.class_id = ? AND s.session_date >= ? AND s.cancelled_at IS NULL AND s.session_type != 'holiday'`).all(classId, today) as
+      { id: string; session_date: string; homework_assigned: number; series_id: string | null; attended: number }[];
+    if (future.some(s => s.session_date > today && (s.homework_assigned || s.attended))) throw new Error("Có ca tương lai đã ghi nhận, không thể lưu trữ lớp.");
+    const pending = future.filter(s => !s.homework_assigned && !s.attended);
+    if (pending.length !== expectedCount) throw new Error("Số ca đã thay đổi. Vui lòng xem lại trước khi lưu trữ.");
+    const update = db.prepare("UPDATE sessions SET cancelled_at = ?, version = version + 1 WHERE id = ?");
+    const now = new Date().toISOString();
+    for (const session of pending) update.run(now, session.id);
+    for (const series of new Set(pending.map(s => s.series_id).filter((id): id is string => !!id))) db.prepare("UPDATE schedule_series SET version = version + 1 WHERE id = ?").run(series);
+    const result = db.prepare("UPDATE classes SET status = 'archived' WHERE id = ? AND status != 'archived'").run(classId);
+    if (!result.changes) throw new Error("Không tìm thấy lớp đang hoạt động.");
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
 }
 
 // ================= STUDENTS (TC1) =================
@@ -255,6 +294,10 @@ export function createStudent(input: {
   personalityNote?: string;
 }): { student: StudentRecord; plainPin: string } {
   const db = getDb();
+  if (input.classId) {
+    const target = db.prepare("SELECT status FROM classes WHERE id = ?").get(input.classId) as { status: string } | undefined;
+    if (!target || target.status !== "active") throw new Error("Chỉ có thể xếp học sinh vào lớp đang hoạt động.");
+  }
   const id = uid("stu");
   const plainPin = input.pin && /^\d{4}$/.test(input.pin) ? input.pin : String(1000 + crypto.randomInt(9000));
   const parentToken = generateParentToken();
@@ -351,27 +394,14 @@ export function listTodayOrRecentSessions(options?: { redactParentToken?: boolea
 })[] {
   const db = getDb();
   const today = getTodayIso();
-  const classes = listClasses().filter((c) => c.status === "active");
-
-  // Race-safe idempotent creation using UNIQUE(class_id, session_date, session_type)
-  for (const cls of classes) {
-    const defaultUnit = db
-      .prepare("SELECT id FROM yle_units WHERE yle_level = ? ORDER BY unit_number ASC LIMIT 1")
-      .get(cls.yleLevel) as { id: string } | undefined;
-    db.prepare(
-      `INSERT OR IGNORE INTO sessions (id, class_id, unit_id, session_date, session_type, homework_assigned, notes, created_at)
-       VALUES (?, ?, ?, ?, 'regular', 0, '', ?)`
-    ).run(uid("ses"), cls.id, defaultUnit?.id ?? null, today, new Date().toISOString());
-  }
-
   const rows = db
     .prepare(
       `SELECT s.*, c.name as class_name, c.slug as class_slug, c.yle_level, u.title as unit_title
        FROM sessions s
        JOIN classes c ON c.id = s.class_id
        LEFT JOIN yle_units u ON u.id = s.unit_id
-       WHERE s.session_date = ?
-       ORDER BY c.yle_level, c.name`
+       WHERE s.session_date = ? AND s.cancelled_at IS NULL AND s.session_type != 'holiday' AND c.status = 'active'
+       ORDER BY s.start_minute IS NULL, s.start_minute, c.name, s.id`
     )
     .all(today) as Record<string, unknown>[];
 
@@ -416,6 +446,9 @@ export function listTodayOrRecentSessions(options?: { redactParentToken?: boolea
       unitId: r.unit_id ? String(r.unit_id) : null,
       unitTitle: r.unit_title ? String(r.unit_title) : "Chưa chọn Unit",
       sessionDate: String(r.session_date),
+      startMinute: r.start_minute == null ? null : Number(r.start_minute),
+      endMinute: r.end_minute == null ? null : Number(r.end_minute),
+      version: Number(r.version),
       sessionType: r.session_type as SessionRecord["sessionType"],
       homeworkAssigned: Boolean(r.homework_assigned),
       notes: String(r.notes ?? ""),
@@ -481,6 +514,7 @@ export function getGlobalTopMissedWords(limit = 6): { word: string; count: numbe
  */
 export function saveSessionAttendance(input: {
   sessionId: string;
+  version: number;
   unitId: string | null;
   homeworkAssigned: boolean;
   records: {
@@ -490,29 +524,29 @@ export function saveSessionAttendance(input: {
     customNote: string;
     sessionStars: number;
   }[];
-}): { savedCount: number; invoicesUpdated: number } {
+}): { savedCount: number; invoicesUpdated: number; version: number } {
   const db = getDb();
   const nowIso = new Date().toISOString();
-  const session = db.prepare("SELECT * FROM sessions WHERE id = ?").get(input.sessionId) as
-    | { id: string; class_id: string; session_date: string }
-    | undefined;
-  if (!session) throw new Error("Không tìm thấy buổi học.");
-
-  const cls = db
-    .prepare("SELECT billing_mode, pack_size, fee_per_session FROM classes WHERE id = ?")
-    .get(session.class_id) as { billing_mode: BillingMode; pack_size: number; fee_per_session: number } | undefined;
-  if (!cls) throw new Error("Không tìm thấy lớp học tương ứng.");
-
-  const billingPeriod = session.session_date.slice(0, 7);
   let invoicesUpdated = 0;
 
-  db.exec("BEGIN");
+  db.exec("BEGIN IMMEDIATE");
   try {
-    db.prepare("UPDATE sessions SET unit_id = ?, homework_assigned = ? WHERE id = ?").run(
+    const session = db.prepare("SELECT * FROM sessions WHERE id = ?").get(input.sessionId) as
+      | { id: string; class_id: string; session_date: string; session_type: string; cancelled_at: string | null; version: number; series_id: string | null; start_minute: number | null; homework_assigned: number }
+      | undefined;
+    if (!session || session.cancelled_at || session.session_type === "holiday" || session.session_date !== getTodayIso() || input.version !== session.version) throw new Error("Lịch học đã thay đổi hoặc không thuộc hôm nay. Vui lòng tải lại.");
+    const cls = db.prepare("SELECT billing_mode, pack_size, fee_per_session, status FROM classes WHERE id = ?").get(session.class_id) as
+      | { billing_mode: BillingMode; pack_size: number; fee_per_session: number; status: string } | undefined;
+    if (!cls || cls.status !== "active") throw new Error("Lớp học không hoạt động.");
+    const existingAttendance = db.prepare("SELECT 1 FROM attendance_records WHERE session_id = ? LIMIT 1").get(input.sessionId);
+    if (session.start_minute === null && !existingAttendance && !session.homework_assigned) throw new Error("Cần bổ sung giờ học trước khi điểm danh.");
+    const billingPeriod = session.session_date.slice(0, 7);
+    db.prepare("UPDATE sessions SET unit_id = ?, homework_assigned = ?, version = version + 1 WHERE id = ?").run(
       input.unitId,
       input.homeworkAssigned ? 1 : 0,
       input.sessionId
     );
+    if (session.series_id) db.prepare("UPDATE schedule_series SET version = version + 1 WHERE id = ?").run(session.series_id);
 
     for (const rec of input.records) {
       const stu = db.prepare("SELECT id, class_id FROM students WHERE id = ?").get(rec.studentId) as
@@ -603,7 +637,7 @@ export function saveSessionAttendance(input: {
     }
 
     db.exec("COMMIT");
-    return { savedCount: input.records.length, invoicesUpdated };
+    return { savedCount: input.records.length, invoicesUpdated, version: session.version + 1 };
   } catch (err) {
     db.exec("ROLLBACK");
     throw err;
@@ -1271,10 +1305,10 @@ export function getStudentActiveMission(studentId: string) {
     ? (db
         .prepare(
           `SELECT unit_id FROM sessions
-           WHERE class_id = ? AND unit_id IS NOT NULL
-           ORDER BY homework_assigned DESC, session_date DESC LIMIT 1`
+           WHERE class_id = ? AND unit_id IS NOT NULL AND cancelled_at IS NULL AND session_type != 'holiday' AND session_date <= ?
+           ORDER BY homework_assigned DESC, session_date DESC, start_minute DESC, id DESC LIMIT 1`
         )
-        .get(student.classId) as { unit_id: string } | undefined)
+        .get(student.classId, getTodayIso()) as { unit_id: string } | undefined)
     : undefined;
 
   const unitId =

@@ -31,8 +31,15 @@ it("snapshots live WAL data and restores only authenticated archives to new file
       CREATE TABLE classes (name TEXT);
       CREATE TABLE staff_profiles (id TEXT);
       CREATE TABLE lesson_plans (title TEXT, worksheet_json TEXT);
+      CREATE TABLE schedule_series (id TEXT PRIMARY KEY, version INTEGER);
+      CREATE TABLE sessions (id TEXT PRIMARY KEY, series_id TEXT REFERENCES schedule_series(id), session_date TEXT, original_date TEXT, is_exception INTEGER, cancelled_at TEXT, version INTEGER);
+      CREATE TABLE attendance_records (id TEXT PRIMARY KEY, session_id TEXT REFERENCES sessions(id));
       INSERT INTO classes VALUES ('Lớp mẫu');
       INSERT INTO lesson_plans VALUES ('Bài gốc', '{"answer":"Đáp án mẫu"}'), ('Bản nhân', '{}');
+      INSERT INTO schedule_series VALUES ('series-1', 3);
+      INSERT INTO sessions VALUES ('moved', 'series-1', '2099-03-03', '2099-03-02', 1, NULL, 2),
+        ('cancelled', 'series-1', '2099-03-09', '2099-03-09', 0, '2099-02-01T00:00:00Z', 2);
+      INSERT INTO attendance_records VALUES ('attendance-1', 'moved');
     `);
 
     const failure = run(["backup"], { SQLITE_BACKUP_DIR: join(fixture, "missing") });
@@ -56,6 +63,11 @@ it("snapshots live WAL data and restores only authenticated archives to new file
       expect(recovered.prepare("SELECT name FROM classes").get()?.name).toBe("Lớp mẫu");
       expect(recovered.prepare("SELECT title, worksheet_json FROM lesson_plans ORDER BY rowid").all())
         .toEqual(active.prepare("SELECT title, worksheet_json FROM lesson_plans ORDER BY rowid").all());
+      expect(recovered.prepare("SELECT * FROM sessions ORDER BY id").all()).toEqual(active.prepare("SELECT * FROM sessions ORDER BY id").all());
+      expect(recovered.prepare("SELECT * FROM schedule_series").all()).toEqual(active.prepare("SELECT * FROM schedule_series").all());
+      expect(recovered.prepare("SELECT * FROM attendance_records").all()).toEqual(active.prepare("SELECT * FROM attendance_records").all());
+      expect(recovered.prepare("PRAGMA integrity_check").get()).toMatchObject({ integrity_check: "ok" });
+      expect(recovered.prepare("PRAGMA foreign_key_check").all()).toHaveLength(0);
     } finally {
       recovered.close();
     }

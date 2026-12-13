@@ -1,267 +1,234 @@
-# 2. Kiến trúc Hệ thống & Bộ Công nghệ Dự kiến (Tech Stack)
+# Thiết kế hệ thống Anh Ngữ Miss Trang
 
-Bộ công nghệ dưới đây được lựa chọn có chủ đích cho **4 ràng buộc thực tế** của dự án:
-1. **1 lập trình viên (~10,5h/tuần × 16 tuần = 168h):** Cần 1 codebase thống nhất (Full-stack TypeScript), ít boilerplate, phát triển MVP trong 4 tuần.
-2. **Chi phí năm 1 ≤ 1.200.000 VNĐ:** Tận dụng tối đa Free Tier bền vững, không phát sinh chi phí ẩn theo lượt bấm của học sinh.
-3. **Chống lệ thuộc "người hùng":** Dùng stack phổ biến nhất hiện nay (dễ đọc, dễ tài liệu hóa, dễ thuê freelancer hỗ trợ nếu cần), có backup độc lập & dự phòng mất mạng.
-4. **Đa thiết bị & Trải nghiệm 3 bên:** Mượt trên iPhone/iPad/Laptop của GV; tải ≤ 3 giây trong Zalo WebView cho PH; hoạt động trơn tru trên iPad/điện thoại cho trẻ 6–11 tuổi.
+Ứng dụng dùng một máy chủ Next.js trên Node.js 24 và một tệp SQLite. Điểm danh là dữ liệu gốc cho chuyên cần và học phí. Unit của buổi dạy kết nối kho học liệu với bài luyện ở nhà. Giáo án và phiếu A4 có vòng đời riêng và có thể gắn với lớp, ngày dạy. Thiết kế dưới đây được đối chiếu với mã nguồn ngày 12/12/2026. [Danh mục tính năng](function-list.md) · [Hướng dẫn khởi chạy](getting-started.md)
 
----
-
-## 1. Sơ đồ Kiến trúc Tổng thể
+## Kiến trúc tổng thể
 
 ```mermaid
 flowchart TB
-    subgraph Clients["3 Bề mặt Người dùng (1 Responsive Web App + PWA)"]
-        T["Giáo viên & Trợ giảng\nMobile · iPad · Laptop\n(PWA Offline Cache)"]
-        K["Học sinh (6–11 tuổi)\nAvatar + PIN 4 số\nMini-game · Audio · Ghi âm"]
-        P["Phụ huynh\nZero-Login 1 Link qua Zalo\nBáo cáo · 15 Khiên · VietQR"]
+    Staff["Giáo viên và trợ giảng<br/>/login, /today, /library"]
+    Student["Học sinh<br/>/play/[classSlug]"]
+    Parent["Phụ huynh<br/>/p/[parentToken]"]
+    subgraph App["Next.js trên Node.js"]
+        Pages["Server Components<br/>Các trang và layout"]
+        API["Route Handlers<br/>/api/*"]
+        Access["Phiên, quyền và kiểm tra dữ liệu"]
+        Repo["Repository<br/>Điểm danh, học phí, học liệu và giáo án"]
+        AI["Gợi ý câu hỏi AI"]
     end
-
-    subgraph App["Next.js 15 App Router (Vercel — Full-stack TypeScript)"]
-        UI["UI Layer\nTailwind CSS v4 · shadcn/ui · Motion"]
-        SA["Server Actions & Route Handlers\nZod Validation · Rate Limit · RBAC"]
-        GEN["Domain Utilities\nVietQR Encoder · ExcelJS · Print/PDF"]
-    end
-
-    subgraph Data["Supabase Platform (Singapore Region — độ trễ thấp về VN)"]
-        PG[("PostgreSQL + RLS\nSingle Source of Truth")]
-        AUTH["Supabase Auth\n(GV & Trợ giảng)"]
-        STOR["Supabase Storage\nẢnh Flashcard · MP3 · Speaking"]
-    end
-
-    subgraph Ops["Tự động hóa & Dịch vụ Phụ trợ"]
-        TTS["Azure Speech / Google TTS\n(en-GB Pre-generated MP3)"]
-        GHA["GitHub Actions Cron\n• Daily pg_dump Backup\n• Weekly Excel Email\n• Cleanup Audio > 60d"]
-        MAIL["Resend Email\nGửi sao lưu Chủ nhật cho GV"]
-        UP["UptimeRobot + Sentry\nGiữ DB luôn thức & cảnh báo lỗi"]
-    end
-
-    T & K & P --> UI
-    UI --> SA
-    SA --> GEN
-    SA --> PG & AUTH & STOR
-    SA -.->|Chỉ gọi khi tạo từ mới| TTS
-    GHA --> PG & STOR
-    GHA --> MAIL
-    UP -.-> App & PG
+    DB[("SQLite")]
+    Provider["OpenAI"]
+    Backup["Lệnh sao lưu và khôi phục"]
+    Archive[("Bản sao mã hóa ngoài máy")]
+    Staff --> Pages
+    Student --> Pages
+    Parent --> Pages
+    Staff & Student & Parent --> API
+    Pages & API --> Access
+    Access --> Repo
+    Repo --> DB
+    Access --> AI
+    AI -->|Hạn mức| DB
+    AI -->|Khi được bật| Provider
+    DB -->|Snapshot| Backup
+    Backup --> Archive
 ```
 
----
+| Tầng | Công nghệ và vai trò |
+| --- | --- |
+| Giao diện | Next.js 15 App Router, React 19, TypeScript và Tailwind CSS 4. Dùng component và token chung theo [design system](design-guidelines.md). |
+| Máy chủ | Server Components đọc repository trực tiếp. Các thao tác tương tác gọi Route Handlers cùng ứng dụng. Handler kiểm tra quyền theo tính năng và dùng Zod để xác thực dữ liệu đầu vào. |
+| Dữ liệu | `DatabaseSync` từ `node:sqlite`. Repository đọc, ghi và tổng hợp dữ liệu cho các màn hình và API. |
+| Luyện tập | Phát âm dùng giọng `en-GB` của trình duyệt khi cần tổng hợp giọng nói. Speaking dùng `MediaRecorder`, lưu bản ghi vào SQLite và có tác vụ dọn nội dung âm thanh quá 60 ngày. |
+| PWA và file xuất | Manifest và service worker dùng cache mạng trước cho tài nguyên tĩnh được chọn. Cache bỏ qua `/api/` và `/p/`. Hiện chưa tải sẵn bài theo Unit. ExcelJS xuất `.xlsx`, `qrcode` tạo ảnh VietQR, còn trình duyệt in phiếu A4 và lưu PDF. |
 
-## 2. Chi tiết Bộ Công nghệ Đề xuất
+Trang `/` hiển thị các lớp đang hoạt động và điểm vào cho nhân sự. `/today`, `/schedule`, `/classes`, `/library`, `/exams`, `/dashboard`, `/tuition` và `/settings` dùng chung layout khu vực nhân sự. `/play/[classSlug]` và `/p/[parentToken]` có cách xác thực riêng. [Cấu trúc App Router](../src/app)
 
-| Tầng công nghệ | Công nghệ đề xuất | Vai trò & Lý do lựa chọn cho domain YLE |
-| :--- | :--- | :--- |
-| **Framework chính** | **Next.js 15 (App Router) + React 19 + TypeScript** | 1 repo duy nhất cho UI + Backend (Server Actions/API). **Server Components** giúp Cổng Phụ huynh tải cực nhanh (≤ 3s) trên Zalo WebView; TypeScript đồng bộ kiểu dữ liệu từ DB lên UI giúp giảm lỗi tính học phí. |
-| **UI & Styling** | **Tailwind CSS v4 + shadcn/ui (Radix UI)** | Xây nhanh giao diện quản trị chuẩn chỉnh, sạch, dễ bảo trì; tùy biến hoàn toàn theo Design Tokens cho 3 chế độ (GV / Trẻ em / Phụ huynh). |
-| **Hiệu ứng & Trải nghiệm Trẻ em** | **Motion (Framer Motion) + `canvas-confetti`** | Tạo phản hồi sinh động cho trẻ 6–11 tuổi (lật Flashcard, nhảy sao, mở huy hiệu, vòng quay gọi tên) mà vẫn mượt 60fps trên máy tầm trung; tự động tắt chuyển động nếu thiết bị bật `prefers-reduced-motion`. |
-| **State & Form** | **TanStack Query + React Hook Form + Zod** | **Optimistic Update** giúp thao tác điểm danh 1 chạm / cộng sao phản hồi tức thì (0ms) dù Wi-Fi chập chờn; **Zod** kiểm tra dữ liệu dùng chung cả Frontend & Server Actions. |
-| **Database & Auth** | **Supabase (PostgreSQL + Auth + Storage + RLS)** | CSDL quan hệ (ACID) là xương sống cho **Single Source of Truth** (Điểm danh → Học phí 0% sai lệch). **Row Level Security (RLS)** bảo vệ dữ liệu học phí khỏi vai trò Trợ giảng ngay tại tầng DB. Chọn **Region Singapore (`ap-southeast-1`)** cho tốc độ tốt nhất từ Việt Nam. |
-| **ORM / Query** | **Drizzle ORM** *(hoặc Supabase JS SDK + Generated Types)* | Khuyến nghị dùng **Supabase JS SDK + `supabase gen types`** để tận dụng tối đa RLS tự động & giảm lớp trung gian khi solo dev; quản lý schema bằng **Supabase SQL Migrations** lưu trong Git. |
-| **PWA & Offline trên lớp** | **Serwist (Service Worker) + Cache API** | Cài lên màn hình chính iPad/điện thoại như app thật (0đ phí App Store); tự động cache sẵn bộ ảnh & audio MP3 của Unit đang dạy để **rớt mạng giữa giờ vẫn chiếu Flashcard mượt**. |
-| **Phát âm Cambridge (`en-GB`)** | **Azure Speech TTS (`en-GB-SoniaNeural` / `MaisieNeural`)** hoặc **Google Cloud TTS (`en-GB`)** | **Kiến trúc Pre-generate:** Chỉ gọi TTS 1 lần duy nhất khi GV thêm/import từ mới rồi lưu file MP3 64kbps lên Storage → **không tốn tiền mỗi lần bé nghe**, phát tức thì, và cho phép GV upload file MP3 giáo trình gốc nếu muốn. |
-| **VietQR Học phí** | **Chuẩn EMVCo VietQR (Render local bằng `qrcode`)** | Sinh mã VietQR động điền sẵn STK + số tiền + nội dung chuyển khoản hoàn toàn nội bộ (0đ, không sợ chết API bên thứ 3), có thể tải thành ảnh PNG để phụ huynh quét từ thư viện ảnh trên App Ngân hàng. |
-| **Excel & In ấn PDF** | **ExcelJS** (Export nhiều sheet) · **PapaParse** (Import CSV) · **`@react-pdf/renderer` / `@media print`** | Xuất file `.xlsx` đẹp, đủ sheet (HS, Điểm danh, Học phí, Kết quả YLE) bằng 1 chạm; in PDF Flashcard & Phiếu 15 Khiên sắc nét chuẩn khổ A4 không tốn tài nguyên server. |
-| **Ghi âm Speaking (P2)** | **Web MediaRecorder API** (`audio/webm` + fallback `audio/mp4` cho iOS/iPadOS) | Thu âm trực tiếp trên trình duyệt điện thoại/iPad (15–30 giây, ~120KB/file); kiến trúc mở sẵn lớp adapter để GĐ sau cắm **Azure Pronunciation Assessment** (chấm phát âm theo âm vị cho trẻ em) mà không cần sửa DB. |
-| **Backup & Automation** | **GitHub Actions Cron + Resend Email** | Khắc phục điểm yếu của Supabase Free Tier *(không có auto-backup)*: chạy `pg_dump` hàng ngày + gửi file Excel học phí & danh sách HS về email GV mỗi tối Chủ nhật + tự dọn audio Speaking cũ > 60 ngày. |
-| **Hosting & Giám sát** | **Vercel + UptimeRobot + Sentry (Free Tier)** | Deploy tự động theo từng commit Git; **UptimeRobot** ping nhẹ định kỳ giúp **Supabase Free không bị tự động tạm ngủ (pause)** sau 7 ngày ít truy cập; **Sentry** báo lỗi về email chồng ngay khi có sự cố. |
+### Hệ quả của các lựa chọn thiết kế
 
----
+| Lựa chọn hiện tại | Hệ quả |
+| --- | --- |
+| Trang và API dùng cùng repository | Cổng phụ huynh, dashboard và Excel có thể đọc dữ liệu vận hành đã lưu. Quyền truy cập được thực thi tại các luồng máy chủ và khi tạo dữ liệu trả về cho từng vai trò. |
+| Điểm danh và phiếu phí dùng chung SQLite | Hệ thống có thể hoàn tất cập nhật buổi, quỹ bù và phiếu phí nháp trong cùng giao dịch. Triển khai cần bảo đảm tệp SQLite nằm trên ổ ghi bền vững. |
+| Phiếu và đáp án cùng lưu trong giáo án | Nhân bản giáo án sao chép cả bộ câu hỏi theo đúng thứ tự. Cổng học sinh vẫn dùng Unit và mini-game làm nguồn bài luyện. |
+| Tách gợi ý AI khỏi thao tác lưu | Lỗi nhà cung cấp dừng ở bước gợi ý. Giáo viên có thể giữ dàn ý, soạn tay và lưu phiếu trong cùng màn hình. |
 
-## 3. Chiến lược Bảo mật & Quyền truy cập cho 4 Vai trò (Bảo vệ Trẻ em)
+## Phiên và phân quyền
 
-> [!IMPORTANT]
-> Dữ liệu trẻ em tiểu học (tên, tuổi, giọng nói, lịch sử học) và dữ liệu học phí cần được phân tách rạch ròi ngay từ kiến trúc:
+| Người dùng | Điểm vào | Kiểm tra quyền |
+| --- | --- | --- |
+| Giáo viên | `/login`, sau đó dùng khu vực nhân sự | Phiên email và mật khẩu. Giáo án, thay đổi lớp, lịch học và học sinh, ghi học liệu, học phí, cài đặt, xuất Excel và sao lưu dành cho giáo viên. |
+| Trợ giảng | Cùng màn hình `/login` | Có thể xem lịch, điểm danh, nhận xét, xem lớp và học liệu, ghi kết quả thi thử và chấm Speaking. Màn hình và API hỗ trợ ẩn dữ liệu học phí, doanh thu và token phụ huynh. |
+| Học sinh | `/play/[classSlug]` | Chọn ảnh đại diện và nhập PIN. Phiên học sinh gắn với học sinh và lớp. |
+| Phụ huynh | `/p/[parentToken]` | Token cho phép mở báo cáo của một học sinh. Giáo viên có thể cấp link mới để vô hiệu hóa link cũ. |
 
-1. **Giáo viên (`teacher`) & Trợ giảng (`ta`):**
-   - Xác thực qua **Supabase Auth** (Email + Password / Magic Link).
-   - Bảo vệ bằng **PostgreSQL RLS**: Vai trò `ta` chỉ có quyền `SELECT/INSERT/UPDATE` trên `attendance`, `session_comments`, `class_stars`; bị **chặn tuyệt đối ở tầng Database** với `tuition_invoices`, `tuition_payments`, và cài đặt ngân hàng.
-2. **Học sinh (`student` — 6–11 tuổi):**
-   - Không yêu cầu email cá nhân. Truy cập qua link mã lớp `/play/[class_slug]` → chọn tên ngắn + Avatar → nhập **PIN 4 số** (lưu dạng hash `scrypt/bcrypt` trên DB).
-   - Server Action kiểm tra PIN có **Rate-limit** (tối đa 5 lần sai / 10 phút) và cấp `HttpOnly, SameSite=Lax` signed cookie session chỉ truy cập đúng bài tập & kho sao của bé đó.
-3. **Phụ huynh (`parent` — Zero-Login trên Zalo):**
-   - Mỗi học sinh có 1 **Parent Token** ngẫu nhiên độ dài 21 ký tự (`nanoid`, chống đoán mò) gắn vào URL `/p/[token]`.
-   - Trang chạy bằng **Next.js Server Component** truy vấn đúng dữ liệu công khai được phép của 1 học sinh đó (ẩn danh sách lớp và thông tin các bé khác).
-   - GV có nút **"Đổi link mới"** (revoke token cũ ngay lập tức) nếu phụ huynh lỡ chia sẻ nhầm link vào nhóm công khai.
+Mật khẩu nhân sự và PIN dùng `scrypt` có salt. Cookie phiên ký HMAC bằng khóa dẫn xuất riêng cho từng loại phiên, đặt `HttpOnly` và `SameSite=Lax`. Phiên nhân sự hết hạn sau 7 ngày, phiên học sinh sau 12 giờ. Bộ đếm đăng nhập nằm trong bộ nhớ của tiến trình. Trong cửa sổ 10 phút, hệ thống chặn sau 6 lần sai theo email nhân sự hoặc 5 lần sai theo mã học sinh. Bộ đếm được xóa khi xác thực thành công. [Xác thực và phiên](../src/lib/auth.ts)
 
----
+Layout nhân sự chuyển khách về `/login`. API nhân sự trả `401` khi thiếu phiên và `403` khi vai trò không đủ quyền. Với trợ giảng, quyền đọc hoặc ghi phụ thuộc từng API. Ví dụ `GET /api/classes` có dữ liệu đã ẩn học phí, còn `POST /api/classes` yêu cầu giáo viên. Các trang giáo án trả trang không tìm thấy khi người dùng đã đăng nhập bằng tài khoản trợ giảng. [Guard API](../src/lib/api-guard.ts) · [Kiểm tra quyền ở trang giáo án](<../src/app/(teacher)/library/lessons/_data.ts>)
 
-## 4. Lược đồ Cơ sở dữ liệu Cốt lõi (ERD — Single Source of Truth)
+## Mô hình dữ liệu
 
-Thiết kế gồm **12 bảng chuẩn hóa gọn nhẹ**, chia rõ **6 bảng lõi GĐ1 (MVP)** và **6 bảng mở rộng GĐ2–GĐ3** để triển khai cuốn chiếu không bị cồng kềnh:
+Tệp SQLite mặc định là `data/yle-classroom.db`. Biến `SQLITE_DB_PATH` chọn tệp khác. Kết nối bật khóa ngoại, dùng WAL với tệp lưu trên ổ đĩa và chờ tối đa 5 giây khi cơ sở dữ liệu bận. Schema được tạo khi mở cơ sở dữ liệu. Nếu bảng tài khoản nhân sự trống, ứng dụng nạp dữ liệu mẫu. [Kết nối và schema](../src/lib/db/connection.ts) · [Dữ liệu mẫu](../src/lib/db/seed.ts)
 
 ```mermaid
 erDiagram
-    profiles ||--o{ classes : "teaches"
-    classes ||--o{ enrollments : "has"
-    students ||--o{ enrollments : "joins"
-    classes ||--o{ sessions : "schedules"
-    yle_units ||--o{ sessions : "taught_in"
-    sessions ||--o{ attendance_records : "tracks"
-    students ||--o{ attendance_records : "marks"
-    students ||--o{ tuition_invoices : "billed"
-    yle_units ||--o{ vocab_items : "contains"
-    sessions ||--o{ homework_assignments : "assigns"
-    homework_assignments ||--o{ practice_logs : "completed_by"
-    students ||--o{ practice_logs : "submits"
-    students ||--o{ mock_exam_results : "scores"
-    students ||--o{ speaking_submissions : "records"
-
-    profiles {
-        uuid id PK
-        text role "teacher | ta"
-        text full_name
-        jsonb settings "8_tags, bank_vietqr, tuition_rules"
-    }
-    classes {
-        uuid id PK
-        text name
-        text slug UK
-        text yle_level "starters | movers | flyers"
-        text billing_mode "monthly | session_pack"
-        int fee_per_unit
-        jsonb schedule_json
-    }
-    students {
-        uuid id PK
-        text full_name
-        text english_name
-        text avatar_id
-        text pin_hash
-        text parent_token UK
-        text parent_name
-        text parent_phone
-        int total_stars
-        int makeup_credits
-        text status "active | paused | archived"
-    }
-    sessions {
-        uuid id PK
-        uuid class_id FK
-        uuid unit_id FK
-        date session_date
-        text session_type "regular | makeup | holiday"
-        boolean homework_assigned
-    }
-    attendance_records {
-        uuid id PK
-        uuid session_id FK
-        uuid student_id FK
-        text status "present | excused | unexcused | makeup | paused"
-        text_array quick_tags
-        text custom_note
-        int session_stars
-    }
-    tuition_invoices {
-        uuid id PK
-        uuid student_id FK
-        text billing_period
-        int billable_sessions
-        int base_amount
-        int adjustment_amount
-        text adjustment_reason
-        int final_amount
-        text status "draft | sent | pending_verify | paid"
-        timestamptz paid_at
-    }
-    yle_units {
-        uuid id PK
-        text yle_level "starters | movers | flyers"
-        int unit_number
-        text title
-        text grammar_focus
-    }
-    vocab_items {
-        uuid id PK
-        uuid unit_id FK
-        text word
-        text ipa
-        text meaning_vi
-        text image_url
-        text audio_url
-        text example_sentence
-    }
-    practice_logs {
-        uuid id PK
-        uuid assignment_id FK
-        uuid student_id FK
-        int score_percent
-        jsonb missed_vocab_ids
-        int stars_earned
-        timestamptz completed_at
-    }
-    mock_exam_results {
-        uuid id PK
-        uuid student_id FK
-        text yle_level
-        date exam_date
-        int listening_shields "1-5"
-        int rw_shields "1-5"
-        int speaking_shields "1-5"
-        text teacher_summary
-    }
+    direction LR
+    classes |o..o{ students : "xếp lớp"
+    classes ||..o{ sessions : "có buổi học"
+    schedule_series |o..o{ sessions : "nhóm ca lặp"
+    yle_units |o..o{ sessions : "dạy theo"
+    yle_units ||..o{ vocab_items : "chứa từ vựng"
+    classes |o..o{ lesson_plans : "lên giáo án"
+    yle_units |o..o{ lesson_plans : "gắn Unit YLE"
+    sessions ||..o{ attendance_records : "có điểm danh"
+    students ||..o{ attendance_records : "được điểm danh"
+    classes ||..o{ tuition_invoices : "áp chính sách phí"
+    students ||..o{ tuition_invoices : "có phiếu thu"
+    students ||..o{ practice_logs : "làm bài"
+    yle_units ||..o{ practice_logs : "được luyện"
+    students ||..o{ speaking_submissions : "nộp bản ghi"
+    yle_units ||..o{ speaking_submissions : "ra đề nói"
+    students ||..o{ mock_exam_results : "có kết quả thi"
+    students ||..o{ parent_views : "có lượt mở phiếu"
 ```
 
-> [!TIP]
-> **Mẹo triển khai GĐ1 nhanh (Tuần 3–6):** Chỉ cần tạo trước 6 bảng cốt lõi (`profiles`, `classes`, `students`, `enrollments`, `sessions`, `attendance_records`, `tuition_invoices`) là đã chạy Pilot MVP hoàn chỉnh! Các bảng `yle_units`, `vocab_items`, `practice_logs`, `mock_exam_results` bổ sung nối tiếp ở GĐ2–GĐ3 qua migration mà không phá vỡ dữ liệu cũ.
+| Nguồn dữ liệu | Khóa và quy tắc |
+| --- | --- |
+| Lớp và học sinh | `classes.slug` là mã link lớp duy nhất. `students.class_id` có thể rỗng. `students.parent_token` là duy nhất và có thể đổi. |
+| Buổi học và lịch lặp | `sessions` giữ ID ổn định, ngày thực, giờ theo phút và phiên bản. `schedule_series` nhóm các ca cùng một thứ và ngày gốc phân biệt từng ca. Ca hủy được đánh dấu, không xóa hàng. Unit là khóa ngoại tùy chọn. Các ca cũ có thể chưa có giờ. |
+| Điểm danh | Mỗi `(session_id, student_id)` có tối đa một bản ghi, chứa trạng thái, tag, ghi chú và sao. |
+| Học phí | Mỗi `(student_id, billing_period)` có tối đa một phiếu. Phiếu lưu riêng số buổi tính phí, đơn giá, tiền gốc, điều chỉnh và số tiền cuối. |
+| Học liệu | `yle_units` duy nhất theo `(yle_level, unit_number)`. Từ vựng thuộc một Unit và có thể có URL âm thanh. |
+| Giáo án | `class_id` và `planned_date` là tùy chọn. `worksheet_json` lưu câu hỏi có thứ tự và đáp án. `revision` dùng để kiểm tra xung đột ghi. |
+| Cài đặt, nhân sự và hạn mức AI | `app_settings` lưu một bản ghi JSON. `staff_profiles` có email duy nhất và vai trò. `lesson_ai_usage` dùng khóa ghép `(teacher_id, usage_date)`, không khai báo khóa ngoại. |
 
----
+Ngày nghiệp vụ và ngày đếm lượt AI theo UTC+7, lưu dạng `YYYY-MM-DD`. Kỳ học phí lấy tháng của ngày học theo `YYYY-MM`. Các dấu thời gian như lúc lưu điểm danh, nộp bài luyện và mở phiếu phụ huynh dùng ISO UTC. [Schema SQLite](../src/lib/db/connection.ts) · [Quy ước ngày](../src/lib/utils.ts)
 
-## 5. So sánh nhanh Lý do chọn Stack này thay vì Phương án khác
+## Luồng nghiệp vụ
 
-| Tiêu chí | **Next.js + Supabase (Khuyến nghị)** | Firebase (Firestore + Hosting) | No-code (AppSheet / Glide) |
-| :--- | :---: | :---: | :---: |
-| **Liên thông Điểm danh ↔ Học phí (ACID)** | Rất mạnh (PostgreSQL quan hệ chuẩn) | Khó đối soát/báo cáo tổng hợp (NoSQL) | Rất dễ sai logic khi có ngoại lệ nghỉ bù |
-| **Trải nghiệm Game cho trẻ 6–11 tuổi** | Tùy biến 100% (Audio, animation, nút to) | Tùy biến 100% | Cứng nhắc, khó làm game tương tác vui |
-| **Cổng Phụ huynh Zero-Login trên Zalo** | Tải cực nhanh nhờ SSR, miễn phí không giới hạn user | Tốt, nhưng cần cấu hình thêm SSR | Thường thu phí theo số lượng người dùng (Per-seat) |
-| **Chi phí năm 1 (30–80 HS)** | **~500k – 1,2 triệu VNĐ/năm** | ~1 – 2 triệu/năm | 6 – 15 triệu/năm (tăng mạnh khi thêm PH/HS) |
-| **Sở hữu dữ liệu & Export Excel 1 chạm** | 100% làm chủ SQL + xuất Excel tùy biến | Khó export định dạng chuẩn | Phụ thuộc nền tảng đóng |
+### Điểm danh, giao bài và tính học phí
 
----
+Giáo viên xếp ca lẻ hoặc chuỗi hằng tuần trên `/schedule`. Thao tác tạo chuỗi ghi các ca trong một giao dịch và chặn giao giờ với các ca đã có. `/today` đọc các ca còn hiệu lực của lớp hoạt động trong ngày, không tạo thêm buổi khi mở trang. Học sinh chưa có bản ghi được mặc định **Có mặt** trên màn hình. Bản ghi được tạo khi nhân sự bấm lưu. [Repository lịch](../src/lib/db/schedule-repository.ts) · [Repository điểm danh](../src/lib/db/repository.ts)
 
-## 6. Dự toán Chi phí Vận hành (Khớp Ngân sách ≤ 1,2 Triệu VNĐ/Năm)
+Lịch cũ dạng văn bản là mô tả, không tự chuyển thành chuỗi ca. Nâng cấp schema giữ ID buổi và các liên kết điểm danh, để giờ trống nếu dữ liệu cũ không có giờ. Giáo viên rà soát các buổi chưa có giờ và thiết lập lịch mới từ giao diện. Buổi có điểm danh hoặc bài đã giao được khóa sửa lịch. Phiên bản ca và chuỗi giúp phát hiện thay đổi khi nhiều màn hình cùng thao tác. [Nâng cấp schema](../src/lib/db/schedule-migration.ts)
 
-| Hạng mục | Giai đoạn Năm 1 (30–80 HS) | Khi Scale 2x (100–200 HS — Kịch bản 1) |
-| :--- | :--- | :--- |
-| **Tên miền (`.com` / `.vn`)** | ~300.000 – 450.000 VNĐ/năm | ~300.000 – 450.000 VNĐ/năm |
-| **Hosting Web App (Vercel)** | 0đ (Hobby Free — đủ cho dự án gia đình/nội bộ) | ~500.000 VNĐ/tháng (Pro nếu cần SLA thương mại) |
-| **Database & Storage (Supabase)** | 0đ (Free: 500MB DB + 1GB Storage — đủ > 5 năm dữ liệu + > 50 Unit nén gọn) | ~625.000 VNĐ/tháng (Pro: 8GB DB + Auto Daily Backup tích hợp) |
-| **Audio TTS Anh-Anh (`en-GB`)** | 0đ – 200.000 VNĐ/năm (Azure/Google Free Tier + Pre-generate) | ~200.000 VNĐ/năm |
-| **Backup Automation & Email** | 0đ (GitHub Actions + Resend Free 3.000 mail/tháng) | 0đ |
-| **Giám sát (UptimeRobot + Sentry)** | 0đ (Free Tier) | 0đ |
-| **TỔNG DỰ KIẾN** | **~500.000 – 650.000 VNĐ/năm** *(dư ~550k quỹ dự phòng API/AI)* | Mở rộng mượt khi doanh thu lớp đã tăng 1,5–2x |
-
----
-
-## 7. Cấu trúc Thư mục Dự án Đề xuất (Gọn & Chuẩn hóa)
-
-```text
-yle-classroom-app/
-├── src/
-│   ├── app/
-│   │   ├── (teacher)/          # Giao diện Giáo viên & Trợ giảng (Mobile-first + Desktop)
-│   │   │   ├── today/          # B1–B3: Lịch hôm nay, điểm danh 1 chạm, giao bài
-│   │   │   ├── classes/        # Quản lý lớp & hồ sơ học sinh
-│   │   │   ├── tuition/        # Tự động tính học phí & mã VietQR
-│   │   │   ├── library/        # Kho 3 cấp độ YLE + Chế độ trình chiếu Classroom
-│   │   │   ├── exams/          # Thi thử 15 Khiên & xuất phiếu năng lực
-│   │   │   ├── dashboard/      # 8 chỉ số sức khỏe lớp học Xanh–Đỏ
-│   │   │   └── settings/       # Tag nhận xét, ngân hàng, Export Excel, HDSD 1 trang
-│   │   ├── play/[classSlug]/   # Cổng Học sinh (Avatar + PIN 4 số + Mini-games)
-│   │   ├── p/[parentToken]/    # Cổng Phụ huynh (Zero-Login trên Zalo + VietQR)
-│   │   └── api/                # Export Excel, Cron triggers, Audio upload
-│   ├── components/
-│   │   ├── ui/                 # Design System primitives (shadcn/ui customized)
-│   │   ├── teacher/            # AttendanceRow, QuickTagPicker, VietQRCard...
-│   │   ├── student/            # PinPad, FlashcardDeck, ListenTapGame, StarBurst...
-│   │   └── parent/             # ShieldMeter15, ZaloCopyButton, ReportTimeline...
-│   ├── lib/
-│   │   ├── supabase/           # Client, Server, Admin & Generated DB types
-│   │   ├── vietqr.ts           # Tạo mã VietQR thuần EMVCo
-│   │   ├── billing.ts          # Engine tính học phí (monthly / session_pack)
-│   │   └── shields.ts          # Logic quy đổi điểm → 1–5 Khiên Cambridge YLE
-│   └── hooks/                  # useOfflineUnitCache, useAudioPlayer, useRecorder
-├── supabase/migrations/        # SQL migrations + RLS policies
-└── .github/workflows/          # daily-backup.yml, weekly-excel-email.yml
+```mermaid
+sequenceDiagram
+    actor Staff as Giáo viên hoặc trợ giảng
+    participant API as API điểm danh
+    participant Repo as Repository
+    participant DB as SQLite
+    Staff->>API: Lưu Unit, cờ giao bài và điểm danh
+    API->>API: Kiểm tra phiên, vai trò và dữ liệu
+    API->>Repo: saveSessionAttendance
+    Repo->>DB: Bắt đầu giao dịch và cập nhật buổi
+    loop Theo từng học sinh
+        Repo->>DB: Kiểm tra thuộc lớp và đọc điểm danh trước đó
+        Repo->>DB: Ghi điểm danh và chênh lệch sao, quỹ bù, số buổi gói
+        Repo->>DB: Tạo hoặc tính lại phiếu học phí nháp
+    end
+    alt Tất cả bản ghi hợp lệ
+        Repo->>DB: Commit
+        API-->>Staff: savedCount và invoicesUpdated
+    else Có lỗi khi ghi
+        Repo->>DB: Rollback toàn bộ
+        API-->>Staff: Thông báo lỗi, yêu cầu tải lại nếu lịch đã đổi
+    end
 ```
+
+- Với tiền theo tháng, **Có mặt**, **Nghỉ không phép** và **Học bù** được tính phí. **Nghỉ có phép**, **Bảo lưu** và bản ghi thuộc buổi nghỉ lễ được loại khỏi số buổi tính tiền. Tiền gốc bằng số buổi tính phí nhân đơn giá.
+- Với gói buổi, tiền gốc bằng số buổi của gói nhân đơn giá. Ba trạng thái tính phí tiêu hao một buổi gói khi điểm danh. Lần chuyển phiếu sang `paid` cộng lại số buổi ghi trên phiếu vào quỹ gói.
+- Hệ thống cộng quỹ bù khi chuyển sang **Nghỉ có phép** và trừ khi chuyển sang **Học bù**. Khi sửa điểm danh, repository tính chênh lệch từ bản ghi cũ cho cả quỹ bù, số buổi gói và sao. Lưu lại cùng trạng thái và cùng số sao giữ nguyên các bộ đếm.
+- Chỉ phiếu `draft` được tự tính lại từ điểm danh. Điều chỉnh khác 0 cần có lý do. Số tiền cuối thấp nhất là 0. Phiếu `paid` khóa điều chỉnh và khóa chuyển về trạng thái chưa đóng. [Hàm tính học phí](../src/lib/billing.ts) · [API học phí](../src/app/api/tuition/route.ts)
+
+### Luyện tập và báo cáo phụ huynh
+
+1. Khi học sinh mở cổng hoặc đăng nhập, máy chủ ưu tiên Unit của buổi đã giao bài trong lớp. Trong cùng nhóm ưu tiên, ngày buổi mới hơn đứng trước. Nếu lớp chưa có buổi gắn Unit, hệ thống lấy Unit đầu tiên theo cấp.
+2. Mini-game chấm trên trình duyệt. Khi lưu, máy chủ lấy mã học sinh từ phiên, kiểm tra dữ liệu gửi lên rồi ghi `practice_logs` và cộng sao trong cùng giao dịch. Từ sai được tổng hợp theo lớp cho `/today` và toàn hệ thống cho dashboard.
+3. Speaking dùng `MediaRecorder`. API nhận thời lượng 1–30 giây và có thể lưu audio dưới dạng data URL trong SQLite. Khi giáo viên hoặc trợ giảng chấm lại, hệ thống cập nhật chênh lệch sao. Tác vụ dọn bản ghi quá 60 ngày đặt trường audio về `NULL` và giữ bài nộp, điểm, nhận xét. [API bài luyện](../src/app/api/practice/route.ts) · [API Speaking](../src/app/api/speaking/route.ts)
+4. Link phụ huynh cung cấp buổi gần đây, từ vựng của Unit gần nhất, kết quả Khiên mới nhất và phiếu học phí. Repository chỉ ghi lượt mở mới nếu học sinh chưa có lượt ghi nhận trong 6 giờ trước. Khi phụ huynh báo chuyển khoản, API xác minh phiếu thuộc học sinh của token rồi đổi phiếu chưa đóng sang `pending_verify`. Giáo viên xác nhận thủ công để chuyển sang `paid`. VietQR hỗ trợ nhập thông tin chuyển khoản trong ứng dụng ngân hàng. [API báo chuyển khoản](../src/app/api/parent/report-payment/route.ts)
+
+Dashboard đọc tổng hợp trực tiếp từ SQLite. Chuyên cần, tỷ lệ từng luyện và lượt phụ huynh mở được tính từ lịch sử hiện có của học sinh đang hoạt động. Chỉ số thi thử lấy kết quả gần nhất theo từng học sinh. Chỉ số sao lưu đọc `lastBackupAt` trong cài đặt và kiểm tra mốc 7 ngày. Lịch sao lưu ngoài máy được theo dõi qua log của lệnh `backup:sqlite` và xác minh ở thư mục nhận bản sao. [Repository dashboard](../src/lib/db/repository.ts) · [Runbook sao lưu](deployment.md#sao-lưu-sqlite-ngoài-máy-chạy-ứng-dụng)
+
+### Soạn giáo án, tạo câu hỏi và in A4
+
+| Chương trình | Trường bắt buộc riêng | Liên kết học liệu |
+| --- | --- | --- |
+| Cambridge YLE | Cấp Starters, Movers hoặc Flyers | Có thể chọn Unit sẵn có cùng cấp |
+| Global Success | Khối 1–5 và tên Unit hoặc tên bài | Tên bài nhập tay |
+
+Từ `/today`, liên kết **Giáo án** lọc theo lớp và ngày. Kho giáo án lọc theo chương trình, cấp hoặc khối, lớp và ngày. Tìm theo tên hoặc chủ đề dùng so khớp chữ thường tiếng Việt sau khi lọc metadata. Tạo và nhân bản giáo án dùng bản ghi riêng với khóa mới. Bản sao có nội dung phiếu để chỉnh độc lập. [Schema giáo án](../src/lib/lesson-plans.ts) · [Repository giáo án](../src/lib/db/lesson-plan-repository.ts)
+
+```mermaid
+sequenceDiagram
+    actor Teacher as Giáo viên
+    participant Editor as Màn hình giáo án
+    participant API as API giáo án
+    participant DB as SQLite
+    opt Chọn gợi ý AI
+        Editor->>API: Dàn ý, dạng câu và số lượng
+        API->>DB: Kiểm tra và ghi lượt theo giáo viên và ngày
+        Note over API: Gọi OpenAI khi AI được bật<br/>rồi kiểm tra câu trả về
+        API-->>Editor: Câu gợi ý để duyệt
+    end
+    Teacher->>Editor: Chỉnh nội dung và lưu
+    Editor->>API: POST tạo hoặc PATCH kèm revision
+    API->>DB: Ghi giáo án và worksheet_json
+    alt Phiên bản hợp lệ
+        API-->>Editor: Giáo án đã lưu với revision hiện tại
+    else Bản ghi đã được sửa
+        API-->>Editor: 409, xung đột phiên bản
+        Note over Editor: Giữ nội dung đang soạn
+    end
+    Teacher->>Editor: Mở phiếu A4 hoặc đáp án riêng
+```
+
+- Một phiếu lưu tối đa 40 câu thuộc ba dạng chọn đáp án, điền từ và trả lời ngắn. Trang phiếu đọc bản đã lưu và chỉ render đề cùng lựa chọn. Trang đáp án đọc cùng danh sách theo thứ tự đã lưu. Cả hai trang giới hạn giáo viên. [Schema phiếu](../src/lib/worksheet.ts)
+- Khi sửa, `PATCH` cập nhật với điều kiện `id` và `revision` trùng bản đang lưu, rồi tăng `revision`. Yêu cầu sửa cũ thiếu `worksheet` giữ phiếu hiện có. Giáo án lưu với `worksheet_json` rỗng dạng `{}` được đọc thành phiếu chưa có câu.
+- AI chạy trên máy chủ và để giáo viên duyệt trước khi lưu. Hạn mức mặc định là 20 lượt mỗi giáo viên mỗi ngày, ghi trước khi gọi nhà cung cấp. Mã `429` báo hết lượt, `503` báo tính năng chưa bật, `502` báo lỗi dịch vụ hoặc dữ liệu trả về và `504` báo hết thời gian. Có thể tiếp tục soạn tay. [Mã sinh câu hỏi](../src/lib/lesson-ai.ts) · [Cấu hình AI](deployment.md#bật-gợi-ý-câu-hỏi-ai)
+
+## Giao diện API theo vai trò
+
+| Nhóm | Endpoint và thao tác chính | Quyền |
+| --- | --- | --- |
+| Phiên nhân sự | `POST /api/auth/login`, `GET /api/auth/logout` đọc phiên hiện tại, `POST /api/auth/logout` xóa phiên | Xác thực bằng email và mật khẩu |
+| Phiên học sinh | `POST /api/student-auth` xác thực PIN và trả Unit luyện, `DELETE /api/student-auth` xóa phiên | PIN của hồ sơ đang hoạt động |
+| Lớp, học sinh, học liệu | `GET /api/classes`, `GET /api/students`, `GET /api/library`. Ghi qua `POST`, `PATCH` hoặc `DELETE` tùy endpoint | Giáo viên và trợ giảng đọc, giáo viên ghi |
+| Điểm danh | `GET /api/attendance`, `POST /api/attendance` | Giáo viên và trợ giảng |
+| Luyện và thi | `POST /api/practice`, `POST /api/speaking`, `GET/PATCH /api/speaking`, `GET/POST /api/exams` | Học sinh nộp bài. Giáo viên và trợ giảng đọc, chấm Speaking và nhập thi thử. |
+| Giáo án | `GET/POST /api/lesson-plans`, `PATCH /api/lesson-plans/[id]`, `POST /api/lesson-plans/[id]/duplicate`, `POST /api/lesson-plans/generate` | Giáo viên |
+| Học phí và báo chuyển khoản | `GET/PATCH /api/tuition`, `POST /api/parent/report-payment` | Giáo viên quản lý phiếu. Phụ huynh báo chuyển khoản bằng token. |
+| Vận hành | `GET/PATCH /api/settings`, `GET /api/export/excel`, `POST /api/maintenance`, `POST /api/maintenance/cleanup`, `GET /api/health` | Giáo viên quản trị. Cleanup nhận thêm Bearer token cấu hình cho tác vụ. Health công khai. |
+
+Các handler nghiệp vụ thường trả `400` với đầu vào sai và một trường JSON `error`. Nhóm giáo án trả `404` khi không tìm thấy bài và `409` khi xung đột phiên bản. Trang chi tiết giáo án đọc repository trực tiếp. [Mã Route Handlers](../src/app/api)
+
+## Vị trí mã nguồn
+
+| Đường dẫn | Nội dung |
+| --- | --- |
+| [`src/app`](../src/app) | Trang chủ, đăng nhập, các cổng, khu vực nhân sự `(teacher)`, metadata và trang `/design-system` |
+| [`src/app/api`](../src/app/api) | Route Handlers cho xác thực, nghiệp vụ, giáo án, xuất Excel và bảo trì |
+| [`src/components`](../src/components) | Giao diện giáo viên, học sinh, phụ huynh và component dùng chung trong `ui/` |
+| [`src/lib/db`](../src/lib/db) | Kết nối, schema, seed, repository lớp học và giáo án, snapshot SQLite |
+| [`src/lib`](../src/lib) | Xác thực, tính học phí, VietQR, quy đổi Khiên, Excel, kiểm tra dữ liệu giáo án và phiếu |
+| [`public`](../public) | Tài nguyên tĩnh, manifest và service worker |
+| [`scripts/sqlite-backup.mjs`](../scripts/sqlite-backup.mjs) | Tạo bản sao SQLite mã hóa và khôi phục sang tệp riêng |
+
+## Vận hành và giới hạn thiết kế
+
+- **Lưu trữ.** Ứng dụng cần ổ ghi bền vững cho tệp SQLite và các tệp WAL đi kèm. Tiến trình khởi tạo schema khi mở cơ sở dữ liệu. Bộ đếm đăng nhập nằm trong bộ nhớ, vì vậy restart xóa bộ đếm và các tiến trình không chia sẻ lượt sai.
+- **Snapshot cục bộ.** Nút sao lưu tạo tệp SQLite trong `data/backups` bằng `VACUUM INTO` và cập nhật mốc sao lưu trong cài đặt. Bản này vẫn nằm trên máy ứng dụng.
+- **Bản sao ngoài máy.** Lệnh `backup:sqlite` chạy snapshot, kiểm tra cấu trúc và `PRAGMA quick_check`, mã hóa AES-256-GCM rồi đổi tên tệp tạm thành `.db.enc`. Lệnh `restore:sqlite` xác thực bản mã, kiểm tra lại SQLite và công bố qua hard link để tránh ghi đè tệp đích. Nhật ký `OK` hoặc `ERROR` của lệnh dùng để theo dõi tác vụ này. [Runbook triển khai](deployment.md) · [Mã backup và restore](../scripts/sqlite-backup.mjs)
+- **Phạm vi ngoại tuyến.** Service worker giữ trang chủ và một số tài nguyên tĩnh. Giao diện vẫn cần máy chủ để ghi điểm danh và nộp bài. Cổng phụ huynh và API được bỏ qua trong xử lý cache. [Service worker](../public/sw.js)
+- **Tích hợp PostgreSQL.** Thiết kế ban đầu đề xuất Supabase cho PostgreSQL, Auth và Storage. Schema SQL và chính sách RLS còn trong repo để tham chiếu. Workflow `pg_dump` phục vụ PostgreSQL khi được cấu hình và có bước riêng gọi API dọn audio. [Schema tham chiếu](../supabase/migrations/0001_initial_schema.sql) · [Workflow sao lưu PostgreSQL](../.github/workflows/daily-backup.yml)
+
+## Kiểm chứng thiết kế
+
+| Hành vi cần giữ | Bằng chứng trong repo |
+| --- | --- |
+| Điểm danh chỉ nhận học sinh thuộc lớp và giữ phiếu đã gửi hoặc chờ xác nhận | [Kiểm thử repository lớp học](../src/lib/db/repository.test.ts) |
+| Kho giáo án mở được SQLite cũ, nhân bản độc lập và giữ bản lưu mới hơn khi có xung đột | [Kiểm thử repository giáo án](../src/lib/db/lesson-plan-repository.test.ts) |
+| API giáo án giới hạn giáo viên. API AI kiểm tra hạn mức, nội dung trả về và lỗi nhà cung cấp | [Kiểm thử API giáo án](../src/app/api/lesson-plans/route.test.ts) · [Kiểm thử API AI](../src/app/api/lesson-plans/generate/route.test.ts) |
+| Snapshot lấy được dữ liệu đang có trong WAL. Restore yêu cầu bản sao xác thực và đường dẫn mới | [Kiểm thử backup và restore](../src/lib/db/sqlite-backup.test.ts) |
+
+Các mốc thử với dàn ý của giáo viên, máy in đang dùng và đích sao lưu ngoài máy nằm trong kế hoạch nghiệm thu. Việc sửa lớp và sắp xếp lộ trình Unit có kế hoạch riêng. [Kế hoạch giáo án](../plans/261212-1351-soan-giao-an/plan.md) · [Kế hoạch quản lý lớp](../plans/261212-f11-class-management/plan.md)

@@ -51,17 +51,21 @@ export function TodayAttendanceClient({
   quickTags,
   appOrigin,
   canShareParentLink = true,
+  selectedSessionId,
 }: {
   initialSessions: EnrichedSession[];
   units: YleUnit[];
   quickTags: string[];
   appOrigin: string;
   canShareParentLink?: boolean;
+  selectedSessionId?: string;
 }) {
+  const missingRequestedSession = !!selectedSessionId && !initialSessions.some((s) => s.id === selectedSessionId);
+  const initialSelected = initialSessions.find((s) => s.id === selectedSessionId) ?? initialSessions[0];
   const [sessions, setSessions] = useState<EnrichedSession[]>(initialSessions);
-  const [activeSessionId, setActiveSessionId] = useState<string>(initialSessions[0]?.id ?? "");
+  const [activeSessionId, setActiveSessionId] = useState<string>(initialSelected?.id ?? "");
   const [expandedStudentId, setExpandedStudentId] = useState<string>(
-    initialSessions[0]?.attendance[0]?.studentId ?? ""
+    initialSelected?.attendance[0]?.studentId ?? ""
   );
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -142,6 +146,7 @@ export function TodayAttendanceClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           sessionId: activeSession.id,
+          version: activeSession.version,
           unitId: activeSession.unitId,
           homeworkAssigned: assignHomework ? true : activeSession.homeworkAssigned,
           records: activeSession.attendance.map((a) => ({
@@ -158,9 +163,7 @@ export function TodayAttendanceClient({
         notify(data.error || "Không thể lưu điểm danh");
         return;
       }
-      if (assignHomework) {
-        updateActiveSession((ses) => ({ ...ses, homeworkAssigned: true }));
-      }
+      updateActiveSession((ses) => ({ ...ses, version: data.version, homeworkAssigned: assignHomework || ses.homeworkAssigned }));
       notify(
         assignHomework
           ? `Đã lưu điểm danh (${data.savedCount} bé), cập nhật học phí & mở bài ôn Unit cho cả lớp!`
@@ -191,10 +194,15 @@ export function TodayAttendanceClient({
     notify(`Đã copy báo cáo Zalo 4 dòng cho bé ${rec.studentName}`);
   }
 
+  if (missingRequestedSession) {
+    return <div className="bg-surface border border-line rounded-panel p-8 text-center space-y-3"><p role="alert">Ca được chọn đã thay đổi hoặc không thuộc hôm nay.</p><Link href="/today" className="text-brand underline">Chọn một ca khác</Link></div>;
+  }
+
   if (!activeSession) {
     return (
       <div className="bg-surface border border-line rounded-2xl p-8 text-center space-y-2">
-        <p className="text-sm font-semibold text-ink">Chưa có lớp học nào đang hoạt động.</p>
+        <p className="text-sm font-semibold text-ink">Hôm nay chưa có ca học.</p>
+        <Link href="/schedule" className="text-brand underline">Xem lịch học</Link>
         <Link href="/classes" className="text-xs font-semibold text-brand underline">
           Tạo lớp học đầu tiên →
         </Link>
@@ -243,7 +251,7 @@ export function TodayAttendanceClient({
                     : "bg-surface text-ink-strong border-line hover:bg-page"
                 }`}
               >
-                {ses.className}
+                {ses.className} {ses.startMinute != null ? `${String(Math.floor(ses.startMinute / 60)).padStart(2, "0")}:${String(ses.startMinute % 60).padStart(2, "0")}` : "· Chưa có giờ"}
               </button>
             );
           })}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarCheck,
+  CalendarDays,
   Users,
   BookOpen,
   CreditCard,
@@ -28,6 +29,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/today", label: "Hôm nay & Điểm danh", shortLabel: "Hôm nay", icon: CalendarCheck },
+  { href: "/schedule", label: "Lịch học", shortLabel: "Lịch học", icon: CalendarDays },
   { href: "/classes", label: "Lớp học & Học sinh", shortLabel: "Lớp học", icon: Users },
   { href: "/library", label: "Kho Học liệu YLE", shortLabel: "Học liệu", icon: BookOpen },
   { href: "/tuition", label: "Học phí & VietQR", shortLabel: "Học phí", icon: CreditCard, teacherOnly: true },
@@ -50,7 +52,7 @@ export function TeacherShell({
   const pathname = usePathname();
   const router = useRouter();
   const visibleItems = NAV_ITEMS.filter((item) => !(item.teacherOnly && session.role !== "teacher"));
-  const mobileBarItems = visibleItems.slice(0, 4);
+  const mobileBarItems = visibleItems.filter((item) => ["/today", "/schedule", "/classes", "/library", "/tuition"].includes(item.href));
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -186,7 +188,7 @@ export function TeacherShell({
 
       {/* Mobile Bottom Tab Bar */}
       <nav
-        className="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-line grid grid-cols-4 px-1 pt-1.5 pb-[calc(.375rem+env(safe-area-inset-bottom))]"
+        className={`no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-line grid ${session.role === "teacher" ? "grid-cols-5" : "grid-cols-4"} px-1 pt-1.5 pb-[calc(.375rem+env(safe-area-inset-bottom))]`}
         aria-label="Thanh điều hướng nhanh di động"
       >
         {mobileBarItems.map((item) => {

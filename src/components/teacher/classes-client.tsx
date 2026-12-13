@@ -40,6 +40,27 @@ export function ClassesClient({
   const [search, setSearch] = useState("");
   const [modal, setModal] = useState<"none" | "class" | "student" | "csv">("none");
   const [toast, setToast] = useState<string | null>(null);
+  const [archiving, setArchiving] = useState(false);
+  async function handleArchive(cls: ClassRecord) {
+    if (archiving) return;
+    setArchiving(true);
+    try {
+      const preview = await fetch(`/api/classes?archivePreview=${encodeURIComponent(cls.id)}`, { cache: "no-store" });
+      const info = await preview.json();
+      if (!preview.ok || info.blocked) { setToast(info.error || "Lớp có ca tương lai đã ghi nhận, không thể lưu trữ."); return; }
+      if (!window.confirm(`Lưu trữ lớp ${cls.name} và hủy ${info.count} ca chưa điểm danh từ hôm nay?`)) return;
+      const response = await fetch(`/api/classes?id=${encodeURIComponent(cls.id)}&expectedCount=${info.count}`, { method: "DELETE" });
+      const result = await response.json();
+      if (!response.ok) { setToast(result.error || "Không thể lưu trữ lớp."); return; }
+      setClasses(previous => previous.map(item => item.id === cls.id ? { ...item, status: "archived" } : item));
+      const replacement = classes.find(item => item.id !== cls.id && item.status === "active")?.id ?? "";
+      setStClassId(previous => previous === cls.id ? replacement : previous);
+      setCsvClassId(previous => previous === cls.id ? replacement : previous);
+      setToast("Đã lưu trữ lớp.");
+      router.refresh();
+    } catch { setToast("Không thể kết nối. Vui lòng thử lại."); }
+    finally { setArchiving(false); }
+  }
   const [newStudentResult, setNewStudentResult] = useState<{
     fullName: string;
     plainPin: string;
@@ -52,10 +73,10 @@ export function ClassesClient({
   const [clsBilling, setClsBilling] = useState<BillingMode>("monthly");
   const [clsPack, setClsPack] = useState(8);
   const [clsFee, setClsFee] = useState(150000);
-  const [clsSchedule, setClsSchedule] = useState("Thứ 3 & Thứ 6 · 17:30–19:00");
+  const [clsSchedule, setClsSchedule] = useState("");
 
   // 5-min Quick Student Onboarding form
-  const [stClassId, setStClassId] = useState(initialClasses[0]?.id ?? "");
+  const [stClassId, setStClassId] = useState(initialClasses.find(c => c.status === "active")?.id ?? "");
   const [stFullName, setStFullName] = useState("");
   const [stEnglishName, setStEnglishName] = useState("");
   const [stGrade, setStGrade] = useState(2);
@@ -66,7 +87,7 @@ export function ClassesClient({
   const [stNote, setStNote] = useState("");
 
   // CSV bulk import
-  const [csvClassId, setCsvClassId] = useState(initialClasses[0]?.id ?? "");
+  const [csvClassId, setCsvClassId] = useState(initialClasses.find(c => c.status === "active")?.id ?? "");
   const [csvText, setCsvText] = useState(
     "Họ tên,Tên TA,Khối,Cấp độ,Phụ huynh,SĐT,Ghi chú\nTrần Minh Khôi,Kevin,2,starters,Chị Lan,0987654321,Bé hoạt bát"
   );
@@ -110,6 +131,8 @@ export function ClassesClient({
       return;
     }
     setClasses((prev) => [...prev, { ...data.classRecord, studentCount: 0 }]);
+    setStClassId(previous => previous || data.classRecord.id);
+    setCsvClassId(previous => previous || data.classRecord.id);
     setClsName("");
     setModal("none");
     notify(`Đã tạo lớp ${data.classRecord.name}`);
@@ -302,8 +325,10 @@ export function ClassesClient({
                 </button>
                 <div className="flex items-center gap-1.5 text-xs text-ink-muted mt-1">
                   <Calendar className="w-3.5 h-3.5" />
-                  <span>{cls.scheduleText}</span>
+                  <span>{cls.scheduleText || "Chưa có mô tả lịch công khai"}</span>
+                  <Link href={`/schedule?classId=${encodeURIComponent(cls.id)}`} className="text-brand underline">Xếp lịch</Link>
                 </div>
+                {cls.nextSession && <p className="mt-1 text-xs text-ink-soft">Buổi tới {cls.nextSession.date.split("-").reverse().join("/")} · {cls.nextSession.startMinute == null ? "Chưa có giờ" : `${String(Math.floor(cls.nextSession.startMinute / 60)).padStart(2, "0")}:${String(cls.nextSession.startMinute % 60).padStart(2, "0")}`}</p>}
               </div>
 
               <div className="pt-2.5 border-t border-line flex items-center justify-between text-xs">
@@ -319,6 +344,8 @@ export function ClassesClient({
                   Link bé
                 </Link>
               </div>
+              {isTeacher && cls.status === "active" && <button type="button" disabled={archiving} onClick={() => void handleArchive(cls)} className="text-xs text-danger-ink underline min-h-11">Lưu trữ lớp</button>}
+              {cls.status === "archived" && <p className="text-xs text-ink-muted">Đã lưu trữ</p>}
             </div>
           );
         })}
@@ -478,8 +505,9 @@ export function ClassesClient({
                 </div>
               </div>
               <div>
-                <label className="block font-semibold mb-1">Lịch học cố định</label>
-                <input required value={clsSchedule} onChange={(e) => setClsSchedule(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-line-strong" />
+                <label className="block font-semibold mb-1">Mô tả lịch công khai</label>
+                <input value={clsSchedule} onChange={(e) => setClsSchedule(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-line-strong" />
+                <p className="text-xs text-ink-muted">Mô tả này hiển thị công khai và không tạo ca học. Xếp ca trong mục Lịch học.</p>
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setModal("none")} className="px-3.5 py-2 rounded-lg border border-line-strong font-semibold cursor-pointer">Hủy</button>
@@ -515,7 +543,7 @@ export function ClassesClient({
                 <div>
                   <label className="block font-semibold mb-1">Xếp lớp</label>
                   <select value={stClassId} onChange={(e) => setStClassId(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-line-strong bg-surface">
-                    {classes.map((c) => (
+                    {classes.filter(c => c.status === "active").map((c) => (
                       <option key={c.id} value={c.id}>{c.name}</option>
                     ))}
                   </select>
@@ -587,7 +615,7 @@ export function ClassesClient({
               <div>
                 <label className="block font-semibold mb-1">Nhập vào lớp</label>
                 <select value={csvClassId} onChange={(e) => setCsvClassId(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-line-strong bg-surface">
-                  {classes.map((c) => (
+                  {classes.filter(c => c.status === "active").map((c) => (
                     <option key={c.id} value={c.id}>{c.name}</option>
                   ))}
                 </select>

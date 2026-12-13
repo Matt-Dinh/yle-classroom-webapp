@@ -65,6 +65,7 @@ describe("SQLite Repository, Billing Integrity & RBAC Redaction", () => {
 
     saveSessionAttendance({
       sessionId: startersSession.id,
+      version: startersSession.version!,
       unitId: startersSession.unitId,
       homeworkAssigned: true,
       records: startersSession.attendance.map((rec, idx) =>
@@ -106,6 +107,7 @@ describe("SQLite Repository, Billing Integrity & RBAC Redaction", () => {
     expect(() =>
       saveSessionAttendance({
         sessionId: startersSession.id,
+        version: startersSession.version!,
         unitId: startersSession.unitId,
         homeworkAssigned: false,
         records: [

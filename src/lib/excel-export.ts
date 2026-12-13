@@ -54,6 +54,8 @@ export async function buildFullExcelExport(): Promise<Buffer> {
   const s2 = workbook.addWorksheet("Diem danh & Nhan xet");
   s2.columns = [
     { header: "Ngày học", key: "sessionDate", width: 14 },
+    { header: "Giờ bắt đầu", key: "startTime", width: 15 },
+    { header: "Mã buổi học", key: "sessionId", width: 25 },
     { header: "Lớp", key: "className", width: 16 },
     { header: "Học sinh", key: "studentName", width: 24 },
     { header: "Trạng thái", key: "status", width: 15 },
@@ -65,7 +67,7 @@ export async function buildFullExcelExport(): Promise<Buffer> {
   const db = getDb();
   const attRows = db
     .prepare(
-      `SELECT ses.session_date, c.name as class_name, st.full_name as student_name,
+      `SELECT ses.id AS session_id, ses.start_minute, ses.session_date, c.name as class_name, st.full_name as student_name,
               a.status, a.session_stars, a.quick_tags_json, a.custom_note
        FROM attendance_records a
        JOIN sessions ses ON ses.id = a.session_id
@@ -84,6 +86,8 @@ export async function buildFullExcelExport(): Promise<Buffer> {
     }
     s2.addRow({
       sessionDate: String(r.session_date),
+      sessionId: String(r.session_id),
+      startTime: r.start_minute == null ? "Chưa có giờ" : `${String(Math.floor(Number(r.start_minute) / 60)).padStart(2, "0")}:${String(Number(r.start_minute) % 60).padStart(2, "0")}`,
       className: String(r.class_name),
       studentName: String(r.student_name),
       status: String(r.status),

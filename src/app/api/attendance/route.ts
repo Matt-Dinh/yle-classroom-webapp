@@ -5,6 +5,7 @@ import { listTodayOrRecentSessions, saveSessionAttendance } from "@/lib/db/repos
 
 const attendanceSaveSchema = z.object({
   sessionId: z.string().min(1),
+  version: z.number().int().min(1),
   unitId: z.string().nullable(),
   homeworkAssigned: z.boolean(),
   records: z.array(
@@ -48,7 +49,7 @@ export async function POST(req: Request) {
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Lỗi lưu điểm danh" },
-      { status: 400 }
+      { status: /lịch học đã thay đổi/i.test(err instanceof Error ? err.message : "") ? 409 : 400 }
     );
   }
 }

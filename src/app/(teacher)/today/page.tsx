@@ -5,7 +5,7 @@ import { TodayAttendanceClient } from "@/components/teacher/today-attendance-cli
 
 export const dynamic = "force-dynamic";
 
-export default async function TodayPage() {
+export default async function TodayPage({ searchParams }: { searchParams: Promise<{ sessionId?: string }> }) {
   const session = await getStaffSession();
   const isTeacher = session?.role === "teacher";
   const sessions = listTodayOrRecentSessions({ redactParentToken: !isTeacher });
@@ -20,6 +20,7 @@ export default async function TodayPage() {
       quickTags={settings.quickTags}
       appOrigin={appOrigin}
       canShareParentLink={isTeacher}
+      selectedSessionId={(await searchParams).sessionId}
     />
   );
 }

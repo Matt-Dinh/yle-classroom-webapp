@@ -1,10 +1,10 @@
-# Triển khai bản dùng thử công khai
+# Triển khai và sao lưu Anh Ngữ Miss Trang
 
-Bản dùng thử chạy Next.js trên Node.js 24 và dùng một tệp SQLite riêng. Lần chạy đầu tiên tạo ba lớp mẫu, tài khoản giáo viên và trợ giảng, bài luyện tập, phiếu học phí và dữ liệu phụ huynh.
+Ứng dụng chạy Next.js trên Node.js 24 và dùng SQLite. Bản dùng thử công khai và buổi thử giáo án riêng tư dùng các tệp SQLite riêng. Khi khởi tạo tệp mới, ứng dụng tạo ba lớp mẫu, tài khoản giáo viên và trợ giảng, bài luyện tập, phiếu học phí và dữ liệu phụ huynh.
 
 ## Khởi chạy bằng Cloudflare Quick Tunnel
 
-1. Dùng một bản checkout sạch dành riêng cho demo và chạy `npm ci`. Chọn một cổng loopback chưa được dùng.
+1. Dùng một bản checkout sạch dành riêng cho demo và chạy `npm ci`. Chọn một cổng loopback chưa được dùng và đường dẫn tới một tệp SQLite mới dành riêng cho demo.
 2. Chạy `cloudflared tunnel --url http://127.0.0.1:34127` và lấy URL HTTPS được cấp.
 3. Thiết lập biến môi trường trong PowerShell và build ứng dụng.
 
@@ -12,7 +12,7 @@ Bản dùng thử chạy Next.js trên Node.js 24 và dùng một tệp SQLite r
    $env:NEXT_PUBLIC_APP_URL = 'https://<ten-tunnel>.trycloudflare.com'
    $env:NEXT_PUBLIC_DEMO_MODE = 'true'
    $env:SQLITE_DB_PATH = Join-Path $PWD 'data/demo.sqlite'
-   $env:SESSION_SECRET = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+   $env:SESSION_SECRET = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
    npm run build
    npm start -- --hostname 127.0.0.1 --port 34127
    ```
@@ -21,11 +21,15 @@ Bản dùng thử chạy Next.js trên Node.js 24 và dùng một tệp SQLite r
 
 Mã QR học phí ở chế độ demo chứa nội dung minh họa. Các lượt truy cập dùng chung cơ sở dữ liệu demo. URL hoạt động trong thời gian máy chủ Next.js và tunnel cùng chạy. Dừng hai tiến trình để gỡ bản dùng thử.
 
+Nút điền nhanh dùng `NEXT_PUBLIC_DEMO_MODE` từ lúc build. Ứng dụng vẫn tạo tài khoản mẫu khi bảng tài khoản trống, kể cả trong bản build production đã tắt nút điền nhanh. Chỉ đưa dữ liệu mẫu vào bản công khai.
+
 ## Dùng thử luồng giáo án trên SQLite riêng
 
 Dùng một bản checkout thử riêng và cài phụ thuộc bằng `npm ci`. Từ checkout đó, chạy bản build trên một cổng loopback còn trống và chọn tệp SQLite riêng cho đợt thử.
 
 ```powershell
+$env:NEXT_PUBLIC_APP_URL = 'http://127.0.0.1:34128'
+$env:NEXT_PUBLIC_DEMO_MODE = 'false'
 $env:SQLITE_DB_PATH = Join-Path $PWD 'data/lesson-pilot.sqlite'
 $env:SESSION_SECRET = node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))"
 npm run build
@@ -38,7 +42,7 @@ Trong bản thử, đăng nhập bằng tài khoản giáo viên mẫu. Dùng m�
 
 Đặt `LESSON_AI_API_KEY` trong biến môi trường máy chủ hoặc `.env.local` của bản chạy riêng rồi khởi động lại. Model mặc định là `gpt-4.1-mini`. `LESSON_AI_MODEL` có thể chọn model khác hỗ trợ Structured Outputs trên Chat Completions. `LESSON_AI_DAILY_LIMIT` mặc định 20 lượt mỗi giáo viên mỗi ngày theo giờ Việt Nam. `LESSON_AI_TIMEOUT_MS` mặc định 15000. [Tài liệu Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=chat)
 
-Dùng tài khoản giáo viên để mở một giáo án. Nhập dàn ý, chọn dạng và số câu trong **Phiếu bài tập**, rồi bấm **Tạo gợi ý bằng AI**. Duyệt câu và đáp án trước khi lưu. Nội dung gửi sang dịch vụ gồm chủ đề, mục tiêu, dàn ý, hoạt động và thông tin chương trình hoặc Unit. Dùng dàn ý đã bỏ dữ liệu cá nhân. Khi chưa có khóa hoặc khi app chạy ở chế độ demo công khai, giáo viên vẫn dùng được luồng soạn tay.
+Dùng tài khoản giáo viên để mở một giáo án. Nhập dàn ý, chọn dạng và số câu trong **Phiếu bài tập**, rồi bấm **Tạo gợi ý bằng AI**. Duyệt câu và đáp án trước khi lưu. Yêu cầu gửi sang dịch vụ gồm dạng và số câu, chủ đề, mục tiêu, dàn ý, hoạt động và thông tin chương trình. Với giáo án Cambridge YLE có gắn Unit, yêu cầu còn gồm tiêu đề Unit, trọng tâm ngữ pháp và tối đa 30 mục từ kèm câu mẫu. Dùng dàn ý đã bỏ dữ liệu cá nhân. Khi chưa có khóa hoặc khi app chạy ở chế độ demo công khai, giáo viên vẫn dùng được luồng soạn tay.
 
 ## Sao lưu SQLite ngoài máy chạy ứng dụng
 
@@ -52,7 +56,7 @@ Dùng tài khoản giáo viên để mở một giáo án. Nhập dàn ý, chọ
    ```
 
 3. Chạy `npm run backup:sqlite` từ thư mục dự án. Tác vụ đọc biến môi trường của tiến trình hoặc tệp `.env` và `.env.local`. Tệp đang dùng được chụp bằng `VACUUM INTO`, kiểm tra toàn vẹn, mã hóa AES-256-GCM, rồi công bố dưới đuôi `.db.enc` sau khi ghi xong. Nút **Sao lưu** trên giao diện vẫn tạo bản SQLite cục bộ trong `data/backups`. [SQLite VACUUM INTO](https://sqlite.org/lang_vacuum.html)
-4. Lập lịch chạy lệnh trên hằng ngày bằng Windows Task Scheduler hoặc cron trong môi trường dùng thật. Đặt thư mục làm việc, cấu hình ba biến `SQLITE_DB_PATH`, `SQLITE_BACKUP_DIR`, `SQLITE_BACKUP_KEY` cho tài khoản tác vụ, và lưu log vào nơi riêng tư. Dùng mã thoát và dòng `OK` hoặc `ERROR` để theo dõi. Với thư mục đồng bộ, kiểm tra thêm tệp đã xuất hiện ở máy đích và mở được bằng quy trình khôi phục dưới đây. Workflow `pg_dump` phục vụ PostgreSQL.
+4. Lập lịch chạy lệnh trên hằng ngày bằng Windows Task Scheduler hoặc cron trong môi trường dùng thật. Đặt thư mục làm việc, cấu hình ba biến `SQLITE_DB_PATH`, `SQLITE_BACKUP_DIR`, `SQLITE_BACKUP_KEY` cho tài khoản tác vụ, và lưu log vào nơi riêng tư. Dùng mã thoát và dòng `OK` hoặc `ERROR` để theo dõi. Với thư mục đồng bộ, kiểm tra thêm tệp đã xuất hiện ở máy đích và mở được bằng quy trình khôi phục dưới đây.
 5. Có thể bắt đầu với 30 bản ngày và điều chỉnh theo dung lượng. Chỉ dọn bản vượt thời hạn sau khi xác nhận có bản gần nhất đã đồng bộ và một bản đã qua diễn tập khôi phục. Giữ bản trước nâng cấp đến khi xác minh xong dữ liệu sau nâng cấp.
 
 ## Diễn tập khôi phục SQLite
@@ -66,3 +70,7 @@ npm start -- --hostname 127.0.0.1 --port 34129
 ```
 
 Kiểm tra bài gốc và bài nhân bản, phiếu A4, đáp án và dữ liệu lớp. Ghi lại thời điểm của bản vừa khôi phục. Để thử cách phát hiện lỗi, chạy tác vụ bằng cấu hình kiểm thử trỏ đến một thư mục đích không tồn tại, kiểm tra mã thoát khác 0 và dòng `ERROR`, rồi chạy lại với đường dẫn đúng. Khi cần quay về phiên bản ứng dụng trước, dừng tiến trình dùng thật, giữ tệp dữ liệu hiện tại và dùng bản sao trước nâng cấp với bản build phù hợp trên đường dẫn đã kiểm tra.
+
+## Workflow PostgreSQL tham chiếu
+
+Workflow GitHub Actions dành cho PostgreSQL chạy theo lịch 02:00 giờ Việt Nam khi `ENABLE_AUTOMATED_BACKUPS=true`. Workflow dùng `SUPABASE_DB_URL` và `BACKUP_ENCRYPTION_KEY` để chạy `pg_dump` và lưu artifact đã mã hóa. Sau đó, nó dùng `APP_URL` và `CRON_SECRET` để gọi `POST /api/maintenance/cleanup`. Giá trị `CRON_SECRET` phải khớp cấu hình máy chủ. Để sao lưu cơ sở dữ liệu ứng dụng hiện tại, dùng lệnh SQLite ở trên. [Workflow](../.github/workflows/daily-backup.yml)

@@ -3,11 +3,12 @@
 > A closed-loop classroom operating system for Vietnamese primary English teachers delivering Cambridge YLE (Pre A1 Starters, A1 Movers, A2 Flyers) classes, connecting Teachers, Teaching Assistants, Students (ages 6–11), and Parents (via zero-login Zalo links).
 
 ## Public Entry Points
-- [Trang chủ Anh Ngữ Miss Trang](/): Overview of the 4 strategic pillars and active YLE class portals.
-- [Đăng nhập Giáo viên & Trợ giảng](/login): Role-based staff sign-in (Teacher full access; TA classroom-only access).
+- [Trang chủ Anh Ngữ Miss Trang](/) lists active classes. Students choose their class, select an avatar, and enter a four-digit PIN.
+- [Đăng nhập Giáo viên & Trợ giảng](/login) is the staff sign-in page. Teaching assistants can take attendance, browse learning materials, and record assessment results. Tuition, lesson planning, settings, and Excel export are reserved for teachers.
 
-## Architecture Summary
-- **TC1 (Core Operations):** 1-tap attendance, quick comment tags, makeup credits, monthly & session-pack billing, and local EMVCo VietQR generation.
-- **TC2 (Teaching Hub):** 3-level Cambridge YLE curriculum tree, CSV bulk vocab import, fullscreen Classroom Presenter, and 15-Shield mock exam evaluator.
-- **TC3 (Engagement Loop):** Avatar + 4-digit PIN Kid Playground (4 self-grading mini-games + 30s Speaking recorder) and Zero-Login Zalo Parent Portal.
-- **TC4 (Platform & Governance):** Live 8-KPI Traffic-Light Dashboard, 4-sheet Excel export, SQLite `VACUUM INTO` backup, and Supabase PostgreSQL + RLS migration.
+## Features
+
+- **Class management.** Attendance, quick comment tags, makeup credits, monthly and session-pack billing, and VietQR tuition codes.
+- **Teaching.** Cambridge YLE vocabulary library and classroom presenter, 15-Shield mock exam scoring, and teacher lesson plans for Cambridge YLE and Global Success with printable A4 worksheets and answer keys.
+- **Practice and reporting.** Four self-grading games, speaking recordings of up to 30 seconds, and a private link for each student's parent report.
+- **Operations.** An eight-metric dashboard, four-sheet Excel export, and SQLite snapshots. The application runs on Node.js with Next.js and SQLite.
